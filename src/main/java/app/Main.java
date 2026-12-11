@@ -7,6 +7,7 @@ import login.AuthenticationService;
 import participant.ParticipantDashboard;
 import shared.SharedDataService;
 import ui.RoleDashboard;
+import ui.LoginPanel;
 import ui.Theme;
 import venueofficer.VenueOfficerDashboard;
 import javax.swing.*;
@@ -52,49 +53,18 @@ public final class Main {
         JPanel background = new JPanel(new GridBagLayout());
         background.setBackground(Theme.NAVY);
         JPanel card = Theme.card();
-        card.setLayout(new BoxLayout(card, BoxLayout.Y_AXIS));
-        card.setBorder(BorderFactory.createEmptyBorder(34, 42, 41, 47));
+        card.setLayout(new GridBagLayout());
+        card.setBorder(BorderFactory.createEmptyBorder(40, 45, 45, 45));
         card.setPreferredSize(new Dimension(560, 470));
-
-        JLabel brand = new JLabel("APU  /  CEVMS");
-        brand.setFont(Theme.font(30, true));
-        brand.setForeground(Theme.NAVY);
-        brand.setAlignmentX(Component.LEFT_ALIGNMENT);
-        card.add(brand);
-        card.add(Box.createVerticalStrut(8));
-        JLabel subtitle = new JLabel("Campus Event and Venue Management System");
-        subtitle.setFont(Theme.font(15, false));
-        subtitle.setForeground(Theme.TEXT);
-        subtitle.setAlignmentX(Component.LEFT_ALIGNMENT);
-        card.add(subtitle);
-        card.add(Box.createVerticalStrut(25));
-
-        card.add(Theme.label("Email"));
-        card.add(Box.createVerticalStrut(7));
-        JTextField email = Theme.field();
-        email.setAlignmentX(Component.LEFT_ALIGNMENT);
-        card.add(email);
-        card.add(Box.createVerticalStrut(17));
-        card.add(Theme.label("Password"));
-        card.add(Box.createVerticalStrut(7));
-        JPasswordField password = Theme.passwordField();
-        password.setAlignmentX(Component.LEFT_ALIGNMENT);
-        card.add(password);
-        card.add(Box.createVerticalStrut(25));
-
-        JButton signIn = Theme.button("Sign in");
-        signIn.setAlignmentX(Component.LEFT_ALIGNMENT);
-        card.add(signIn);
+        LoginPanel form = new LoginPanel();
+        card.add(form);
+        JButton signIn = form.signIn();
         signIn.addActionListener(e -> doAction(() -> {
-            auth.login(email.getText(), password.getPassword());
+            auth.login(form.email().getText(), form.password().getPassword());
             section = "Overview";
             openDashboard();
         }));
-        card.add(Box.createVerticalStrut(12));
-        JButton create = Theme.linkButton("Don't have an account? Create participant account");
-        create.setAlignmentX(Component.CENTER_ALIGNMENT);
-        card.add(create);
-        create.addActionListener(e -> doAction(() -> {
+        form.createAccount().addActionListener(e -> doAction(() -> {
             Map<String, String> values = form("Create participant account", "Name", "Email", "Password");
             if (values == null) return;
             auth.signup(values.get("Name"), values.get("Email"),

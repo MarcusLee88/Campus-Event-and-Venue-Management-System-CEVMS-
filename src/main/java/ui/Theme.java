@@ -43,7 +43,7 @@ public final class Theme {
             setForeground(NAVY_LIGHT);
             setOpaque(false); setContentAreaFilled(false); setBorderPainted(false);
             setFocusPainted(false);
-            setHorizontalAlignment(SwingConstants.LEFT);
+            setHorizontalAlignment(SwingConstants.CENTER);
             setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
             setBorder(BorderFactory.createEmptyBorder(4,0,4,0));
             int width=getFontMetrics(getFont()).stringWidth(text)+32;
@@ -64,7 +64,8 @@ public final class Theme {
             FontMetrics metrics=g.getFontMetrics(getFont());
             int width=metrics.stringWidth(getText());
             int baseline=(getHeight()-metrics.getHeight())/2+metrics.getAscent();
-            g.drawLine(0,baseline+2,width,baseline+2);
+            int start=(getWidth()-width)/2;
+            g.drawLine(start,baseline+2,start+width,baseline+2);
             g.dispose();
         }
     }

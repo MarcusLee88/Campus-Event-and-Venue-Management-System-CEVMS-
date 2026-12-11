@@ -9,6 +9,7 @@ import shared.Record;
 import shared.Role;
 import shared.SharedDataService;
 import ui.RoleDashboard;
+import ui.LoginPanel;
 import ui.Theme;
 import venueofficer.VenueOfficerDashboard;
 import javax.swing.*;
@@ -50,10 +51,22 @@ public final class UiLayoutTest {
         if (button.getPreferredSize().width <= textWidth + 24) {
             throw new AssertionError("Button label may be clipped");
         }
-        JButton signupLink = Theme.linkButton("Don't have an account? Create participant account");
+        LoginPanel login = new LoginPanel();
+        login.setSize(login.getPreferredSize());
+        login.doLayout();
+        JButton signupLink = login.createAccount();
+        if (!"Create Participant Account".equals(signupLink.getText())) {
+            throw new AssertionError("Incorrect account link text");
+        }
         if (signupLink.isContentAreaFilled() || signupLink.getPreferredSize().width <=
                 signupLink.getFontMetrics(signupLink.getFont()).stringWidth(signupLink.getText())) {
             throw new AssertionError("Sign-up link should be unfilled and fully readable");
+        }
+        for (Component component : login.getComponents()) {
+            int centre = component.getX() + component.getWidth() / 2;
+            if (Math.abs(centre - login.getWidth() / 2) > 1) {
+                throw new AssertionError("Login control is off centre: " + component);
+            }
         }
         // Every role page should render and size its action buttons for their labels.
         TestData data = new TestData();
