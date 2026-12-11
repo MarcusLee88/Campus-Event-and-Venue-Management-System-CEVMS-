@@ -51,7 +51,7 @@ public final class VenueOfficerDashboard extends RoleDashboard {
                 bookings++;
                 hours+=Duration.between(LocalDateTime.parse(event.get("start")),LocalDateTime.parse(event.get("end"))).toHours();
             }
-            note(page,venue.get("name")+"  |  bookings: "+bookings+"  |  booked hours: "+hours);
+            summary(page,venue.get("name"),"Bookings: "+bookings+"   •   Booked hours: "+hours);
         }
     }
 }

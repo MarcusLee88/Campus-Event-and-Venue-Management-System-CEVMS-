@@ -43,7 +43,9 @@ public final class FinanceOfficerDashboard extends RoleDashboard {
                 for(Record refund:service.all("refund"))
                     if(refund.get("registration").equals(registration.id()) && refund.get("status").equals("paid")) refunded+=refund.amount("amount");
             }
-            note(page,event.get("title")+"  |  payments: RM "+String.format("%.2f",paid)+"  |  refunds: RM "+String.format("%.2f",refunded)+"  |  outstanding: RM "+String.format("%.2f",outstanding));
+            summary(page,event.get("title"),"Payments: RM "+String.format("%.2f",paid)
+                    +"   •   Refunds: RM "+String.format("%.2f",refunded)
+                    +"   •   Outstanding: RM "+String.format("%.2f",outstanding));
         }
     }
     private void fees(JPanel page) {

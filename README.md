@@ -2,6 +2,10 @@
 
 Java Swing desktop application for the APU OODJ group assignment. This is a **NetBeans Ant project**, named **Campus Event and Venue Management System (CEVMS)**. There is no website URL: run the desktop program in NetBeans.
 
+## Version 2.0 interface
+
+The interface uses only Java Swing and AWT. Shared `ui/Theme.java` paints rounded navigation, buttons, fields, cards, and dialogs with APU navy and red. `ui/RoleDashboard.java` supplies live summary cards, scrollable tables with wrapped text and status colours, and reusable forms. Each of the five role dashboards keeps its own pages and actions; the business services and text-file storage are unchanged.
+
 ## Run in Apache NetBeans
 
 In NetBeans, choose **File → Open Project** and select this folder (the folder containing `build.xml` and `nbproject`). It will show the familiar **Source Packages**, **Test Packages**, **Libraries**, and **Test Libraries** layout. Choose **Run → Run Project** (or **Fn–F6** on some Macs). Java 17 or newer is required; no Maven or external libraries are needed. Alternatively, from this folder:

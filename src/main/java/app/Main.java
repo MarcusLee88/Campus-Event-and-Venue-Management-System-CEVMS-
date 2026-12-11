@@ -10,7 +10,6 @@ import ui.RoleDashboard;
 import ui.Theme;
 import venueofficer.VenueOfficerDashboard;
 import javax.swing.*;
-import javax.swing.plaf.basic.BasicButtonUI;
 import java.awt.*;
 import java.nio.file.Path;
 import java.util.LinkedHashMap;
@@ -35,8 +34,7 @@ public final class Main {
             try {
                 new Main().start();
             } catch (Exception e) {
-                JOptionPane.showMessageDialog(null, e.getMessage(), "Startup error",
-                        JOptionPane.ERROR_MESSAGE);
+                Theme.alert(null, "Startup error", e.getMessage(), Theme.RED);
             }
         });
     }
@@ -53,10 +51,9 @@ public final class Main {
     private void login() {
         JPanel background = new JPanel(new GridBagLayout());
         background.setBackground(Theme.NAVY);
-        JPanel card = new JPanel();
+        JPanel card = Theme.card();
         card.setLayout(new BoxLayout(card, BoxLayout.Y_AXIS));
-        card.setBackground(Color.WHITE);
-        card.setBorder(BorderFactory.createEmptyBorder(34, 42, 34, 42));
+        card.setBorder(BorderFactory.createEmptyBorder(34, 42, 41, 47));
         card.setPreferredSize(new Dimension(560, 470));
 
         JLabel brand = new JLabel("APU  /  CEVMS");
@@ -102,7 +99,7 @@ public final class Main {
             if (values == null) return;
             auth.signup(values.get("Name"), values.get("Email"),
                     values.get("Password").toCharArray());
-            JOptionPane.showMessageDialog(window, "Participant account created. Please sign in.");
+            Theme.alert(window, "Account created", "Participant account created. Please sign in.", Theme.SUCCESS);
             login();
         }));
         background.add(card);
@@ -141,7 +138,7 @@ public final class Main {
         role.setForeground(new Color(222, 231, 244));
         titles.add(role);
         header.add(titles, BorderLayout.WEST);
-        JButton logout = Theme.button("Sign out");
+        JButton logout = Theme.secondaryButton("Sign out");
         logout.addActionListener(e -> {
             service.logout();
             login();
@@ -153,21 +150,15 @@ public final class Main {
         menu.setBackground(Theme.NAVY);
         menu.setBorder(BorderFactory.createEmptyBorder(16, 10, 16, 10));
         for (String item : service.current().sections()) {
-            JButton button = new JButton(item);
-            button.setUI(new BasicButtonUI());
-            button.setHorizontalAlignment(SwingConstants.LEFT);
-            button.setFont(Theme.font(14, true));
-            button.setForeground(Color.WHITE);
-            button.setBackground(item.equals(section) ? Theme.RED : Theme.NAVY);
-            button.setOpaque(true);
-            button.setFocusPainted(false);
-            button.setBorder(BorderFactory.createEmptyBorder(13, 15, 13, 15));
+            JButton button = Theme.navButton(item);
+            button.setSelected(item.equals(section));
             button.setPreferredSize(new Dimension(220, 48));
             button.addActionListener(e -> {
                 section = item;
                 showSection();
                 for (Component component : menu.getComponents()) {
-                    component.setBackground(component == button ? Theme.RED : Theme.NAVY);
+                    JButton choice=(JButton)component;
+                    choice.setSelected(choice==button);
                 }
             });
             menu.add(button);
@@ -193,8 +184,7 @@ public final class Main {
         try {
             content.add(dashboard.show(section), BorderLayout.CENTER);
         } catch (Exception e) {
-            JOptionPane.showMessageDialog(window, e.getMessage(), "Cannot show page",
-                    JOptionPane.ERROR_MESSAGE);
+            Theme.alert(window, "Cannot show page", e.getMessage(), Theme.RED);
         }
         content.revalidate();
         content.repaint();
@@ -206,8 +196,7 @@ public final class Main {
         try {
             task.run();
         } catch (Exception e) {
-            JOptionPane.showMessageDialog(window, e.getMessage(),
-                    "Action could not be completed", JOptionPane.ERROR_MESSAGE);
+            Theme.alert(window, "Action could not be completed", e.getMessage(), Theme.RED);
         }
     }
 
@@ -224,9 +213,7 @@ public final class Main {
             fieldsPanel.add(input);
             fieldsPanel.add(Box.createVerticalStrut(14));
         }
-        int choice = JOptionPane.showConfirmDialog(window, fieldsPanel, title,
-                JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
-        if (choice != JOptionPane.OK_OPTION) return null;
+        if (!Theme.confirm(window,title,fieldsPanel)) return null;
         Map<String, String> result = new LinkedHashMap<>();
         fields.forEach((key, input) -> result.put(key, input.getText().trim()));
         return result;

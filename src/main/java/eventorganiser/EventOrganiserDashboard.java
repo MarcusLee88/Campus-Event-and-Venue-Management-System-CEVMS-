@@ -19,6 +19,7 @@ public final class EventOrganiserDashboard extends RoleDashboard {
         }
     }
     @Override protected void overview(JPanel page) {
+        stats(page);
         note(page,"Welcome, "+service.current().name()+". Your event proposals:");
         table(page,mine(service.all("event"),"organiser"),"title","start","status","capacity","venue");
     }

@@ -23,6 +23,7 @@ public final class ParticipantDashboard extends RoleDashboard {
         }
     }
     @Override protected void overview(JPanel page) {
+        stats(page);
         note(page,"Welcome, "+service.current().name()+". Events open for registration:");
         table(page,filter(service.all("event"),"status","open"),"title","start","capacity","fee","venue");
     }
@@ -37,8 +38,8 @@ public final class ParticipantDashboard extends RoleDashboard {
         filters.setOpaque(false);
         filters.setAlignmentX(Component.LEFT_ALIGNMENT);
         filters.setMaximumSize(new Dimension(Integer.MAX_VALUE,100));
-        filters.add(new JLabel("Date (YYYY-MM-DD)")); filters.add(date);
-        filters.add(new JLabel("Category ID")); filters.add(category); filters.add(available);
+        filters.add(Theme.label("Date (YYYY-MM-DD)")); filters.add(date);
+        filters.add(Theme.label("Category ID")); filters.add(category); filters.add(available);
         JButton search=button("Search"); filters.add(search); page.add(filters);
         JPanel results=new JPanel(); results.setLayout(new BoxLayout(results,BoxLayout.Y_AXIS)); page.add(results);
         search.addActionListener(e->{

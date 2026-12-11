@@ -3,6 +3,7 @@ package eventmanager;
 import shared.*;
 import shared.Record;
 import ui.RoleDashboard;
+import ui.Theme;
 import javax.swing.*;
 import java.awt.Color;
 import java.awt.GridLayout;
@@ -40,7 +41,7 @@ public final class EventManagerDashboard extends RoleDashboard {
             if(row<0) throw new IllegalArgumentException("Select a user in the table first");
             String id=users.getValueAt(row,0).toString();
             Record user=service.get("user",id);
-            JComboBox<Role> roles=new JComboBox<>(Role.values());
+            JComboBox<Role> roles=Theme.combo(Role.values());
             roles.setSelectedItem(Role.valueOf(user.get("role")));
             roles.setFont(ui.Theme.font(14,false));
             roles.setRenderer((list,value,index,selected,focus)->{
@@ -57,8 +58,7 @@ public final class EventManagerDashboard extends RoleDashboard {
             form.add(new JLabel("Assign role"));
             form.add(roles);
             form.add(active);
-            if(JOptionPane.showConfirmDialog(window,form,"Manage account",
-                    JOptionPane.OK_CANCEL_OPTION,JOptionPane.PLAIN_MESSAGE)==JOptionPane.OK_OPTION)
+            if(Theme.confirm(window,"Manage account",form))
                 actions.account(id,(Role)roles.getSelectedItem(),active.isSelected());
         });
     }
@@ -84,7 +84,9 @@ public final class EventManagerDashboard extends RoleDashboard {
             int attended=0;
             for(Record registration:service.all("registration"))
                 if(registration.get("event").equals(event.id()) && registration.get("attended").equals("true")) attended++;
-            note(page,event.get("title")+"  |  "+event.get("status")+"  |  registered: "+service.activeRegistrations(event.id())+"  |  attended: "+attended);
+            summary(page,event.get("title"),"Status: "+event.get("status")
+                    +"   •   Registered: "+service.activeRegistrations(event.id())
+                    +"   •   Attended: "+attended);
         }
     }
 }
