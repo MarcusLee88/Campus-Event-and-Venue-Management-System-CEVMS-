@@ -90,8 +90,8 @@ public final class Main {
             section = "Overview";
             openDashboard();
         }));
-        card.add(Box.createVerticalStrut(10));
-        JButton create = Theme.button("Create participant account");
+        card.add(Box.createVerticalStrut(12));
+        JButton create = Theme.linkButton("Don't have an account? Create participant account");
         create.setAlignmentX(Component.LEFT_ALIGNMENT);
         card.add(create);
         create.addActionListener(e -> doAction(() -> {

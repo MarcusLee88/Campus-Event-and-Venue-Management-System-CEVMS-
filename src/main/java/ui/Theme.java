@@ -31,6 +31,43 @@ public final class Theme {
     public static JButton button(String text) { return new RoundedButton(text, RED, RED_HOVER, false); }
     public static JButton secondaryButton(String text) { return new RoundedButton(text, NAVY_LIGHT, NAVY, false); }
     public static JButton navButton(String text) { return new RoundedButton(text, NAVY, NAVY_LIGHT, true); }
+    public static JButton linkButton(String text) { return new LinkButton(text); }
+
+    /** A keyboard-accessible text link for secondary actions such as sign-up. */
+    private static final class LinkButton extends JButton {
+        private boolean hovered;
+        LinkButton(String text) {
+            super(text);
+            setUI(new BasicButtonUI());
+            setFont(font(14,true));
+            setForeground(NAVY_LIGHT);
+            setOpaque(false); setContentAreaFilled(false); setBorderPainted(false);
+            setFocusPainted(false);
+            setHorizontalAlignment(SwingConstants.LEFT);
+            setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+            setBorder(BorderFactory.createEmptyBorder(4,0,4,0));
+            int width=getFontMetrics(getFont()).stringWidth(text)+32;
+            setPreferredSize(new Dimension(width,34));
+            setMinimumSize(getPreferredSize());
+            setMaximumSize(getPreferredSize());
+            addMouseListener(new MouseAdapter() {
+                @Override public void mouseEntered(MouseEvent e) { hovered=true; repaint(); }
+                @Override public void mouseExited(MouseEvent e) { hovered=false; repaint(); }
+            });
+        }
+        @Override protected void paintComponent(Graphics graphics) {
+            setForeground(hovered ? RED : NAVY_LIGHT);
+            super.paintComponent(graphics);
+            Graphics2D g=(Graphics2D)graphics.create();
+            g.setRenderingHint(RenderingHints.KEY_ANTIALIASING,RenderingHints.VALUE_ANTIALIAS_ON);
+            g.setColor(getForeground());
+            FontMetrics metrics=g.getFontMetrics(getFont());
+            int width=metrics.stringWidth(getText());
+            int baseline=(getHeight()-metrics.getHeight())/2+metrics.getAscent();
+            g.drawLine(0,baseline+2,width,baseline+2);
+            g.dispose();
+        }
+    }
 
     private static final class RoundedButton extends JButton {
         private final Color normal, hover;
