@@ -92,7 +92,7 @@ public final class Main {
         }));
         card.add(Box.createVerticalStrut(12));
         JButton create = Theme.linkButton("Don't have an account? Create participant account");
-        create.setAlignmentX(Component.LEFT_ALIGNMENT);
+        create.setAlignmentX(Component.CENTER_ALIGNMENT);
         card.add(create);
         create.addActionListener(e -> doAction(() -> {
             Map<String, String> values = form("Create participant account", "Name", "Email", "Password");
