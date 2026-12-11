@@ -14,7 +14,7 @@ public final class ParticipantService extends SharedDataService {
         super(shared);
     }
 
-    public synchronized Record register(String eventId) throws IOException {
+    public Record register(String eventId) throws IOException {
         role(Role.PARTICIPANT);
         Record event = event(eventId);
         if (!event.get("status").equals("open")
@@ -42,7 +42,7 @@ public final class ParticipantService extends SharedDataService {
         return registration;
     }
 
-    public synchronized void withdraw(String id) throws IOException {
+    public void withdraw(String id) throws IOException {
         role(Role.PARTICIPANT);
         Record registration = registration(id);
         Record event = event(registration.get("event"));
@@ -65,7 +65,7 @@ public final class ParticipantService extends SharedDataService {
         save();
     }
 
-    public synchronized void submitPayment(String registrationId, String amount, String reference)
+    public void submitPayment(String registrationId, String amount, String reference)
             throws IOException {
         role(Role.PARTICIPANT);
         Record registration = registration(registrationId);
@@ -86,7 +86,7 @@ public final class ParticipantService extends SharedDataService {
         save();
     }
 
-    public synchronized void feedback(String eventId, String rating, String comment)
+    public void feedback(String eventId, String rating, String comment)
             throws IOException {
         role(Role.PARTICIPANT);
         int score = positive(rating, "Rating");

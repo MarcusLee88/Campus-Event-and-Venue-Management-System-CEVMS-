@@ -11,6 +11,7 @@ import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 /** Reads and saves all CEVMS records in one UTF-8 .txt file. */
 public class TextStore {
@@ -50,7 +51,7 @@ public class TextStore {
         }
     }
 
-    public synchronized List<Record> all(String type) {
+    public List<Record> all(String type) {
         List<Record> result = new ArrayList<>();
         for (Record row : records) {
             if (row.type().equals(type)) result.add(row);
@@ -58,7 +59,7 @@ public class TextStore {
         return result;
     }
 
-    public synchronized Record find(String type, String id) {
+    public Record find(String type, String id) {
         for (Record row : records) {
             if (row.type().equals(type) && row.id().equals(id)) return row;
         }
@@ -66,27 +67,34 @@ public class TextStore {
     }
 
     // IDs are unique within a record type, so policy SP01 and category SP01 can coexist.
-    public synchronized Record newRecord(String type) {
-        String prefix = switch (type) {
-            case "user" -> "US";
-            case "policy" -> "SP";
-            case "venue" -> "VE";
-            case "event" -> "EV";
-            case "request" -> "VR";
-            case "registration" -> "RG";
-            case "payment" -> "PY";
-            case "refund" -> "RF";
-            case "update" -> "UP";
-            case "feedback" -> "FB";
-            default -> throw new IllegalArgumentException("Unknown record type: " + type);
-        };
+    public Record newRecord(String type) {
+        String prefix;
+        switch (type) {
+            case "user": prefix = "US"; break;
+            case "policy": prefix = "SP"; break;
+            case "venue": prefix = "VE"; break;
+            case "event": prefix = "EV"; break;
+            case "request": prefix = "VR"; break;
+            case "registration": prefix = "RG"; break;
+            case "payment": prefix = "PY"; break;
+            case "refund": prefix = "RF"; break;
+            case "update": prefix = "UP"; break;
+            case "feedback": prefix = "FB"; break;
+            default: throw new IllegalArgumentException("Unknown record type: " + type);
+        }
         return new Record(type, nextId(type, prefix));
     }
 
     // Category prefixes use the first two letters: Academic AC, Sports SP, etc.
-    public synchronized Record newCategory(String name) {
-        String letters = name.replaceAll("[^A-Za-z]", "").toUpperCase(Locale.ROOT);
-        String prefix = (letters + "XX").substring(0, 2);
+    public Record newCategory(String name) {
+        StringBuilder letters = new StringBuilder();
+        for (int i = 0; i < name.length(); i++) {
+            char letter = name.charAt(i);
+            if ((letter >= 'A' && letter <= 'Z') || (letter >= 'a' && letter <= 'z')) {
+                letters.append(Character.toUpperCase(letter));
+            }
+        }
+        String prefix = (letters.toString() + "XX").substring(0, 2);
         return new Record("category", nextId("category", prefix));
     }
 
@@ -100,7 +108,7 @@ public class TextStore {
         return prefix + String.format(Locale.ROOT, "%02d", highest + 1);
     }
 
-    public synchronized void add(Record row) {
+    public void add(Record row) {
         for (Record existing : records) {
             if (existing.type().equals(row.type()) && existing.id().equals(row.id())) {
                 throw new IllegalArgumentException("Duplicate " + row.type() + " ID: " + row.id());
@@ -109,14 +117,16 @@ public class TextStore {
         records.add(row);
     }
 
-    public synchronized void save() throws IOException {
+    public void save() throws IOException {
         Files.createDirectories(path.toAbsolutePath().getParent());
         List<String> lines = new ArrayList<>();
         lines.add("# CEVMS text data | type<TAB>id<TAB>field=value | UTF-8 URL-encoded values");
         for (Record row : records) {
             StringBuilder line = new StringBuilder(row.type()).append('\t').append(row.id());
-            row.fields().forEach((key, value) -> line.append('\t').append(key)
-                    .append('=').append(encode(value)));
+            for (Map.Entry<String, String> field : row.fields().entrySet()) {
+                line.append('\t').append(field.getKey()).append('=')
+                        .append(encode(field.getValue()));
+            }
             lines.add(line.toString());
         }
 

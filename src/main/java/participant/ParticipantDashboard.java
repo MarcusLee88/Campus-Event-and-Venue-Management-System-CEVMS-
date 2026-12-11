@@ -1,7 +1,7 @@
 package participant;
 
-import shared.*;
 import shared.Record;
+import shared.SharedDataService;
 import ui.RoleDashboard;
 import ui.Theme;
 import login.AuthenticationService;
@@ -14,12 +14,26 @@ import java.util.List;
 public final class ParticipantDashboard extends RoleDashboard {
     private final ParticipantService actions;
     public ParticipantDashboard(SharedDataService service,JFrame window,Runnable refresh) { super(service,window,refresh); actions=new ParticipantService(service); }
+    @Override protected String[][] summaryCards() {
+        int attended = 0;
+        for (Record registration : service.all("registration")) {
+            if (registration.get("participant").equals(service.current().id())
+                    && registration.get("attended").equals("true")) attended++;
+        }
+        return new String[][] {
+            {"AVAILABLE EVENTS", String.valueOf(count("event", "status", "open")), "Open now"},
+            {"MY REGISTRATIONS", String.valueOf(count("registration", "participant", service.current().id())), "Event sign-ups"},
+            {"ATTENDED", String.valueOf(attended), "Events attended"},
+            {"MY FEEDBACK", String.valueOf(count("feedback", "participant", service.current().id())), "Reviews shared"}
+        };
+    }
     @Override protected void render(String section,JPanel page) {
-        switch(section) {
-            case "Find Events" -> findEvents(page);
-            case "My Registrations" -> registrations(page);
-            case "History & Feedback" -> history(page);
-            case "Profile" -> profile(page);
+        switch (section) {
+            case "Find Events": findEvents(page); break;
+            case "My Registrations": registrations(page); break;
+            case "History & Feedback": history(page); break;
+            case "Profile": profile(page); break;
+            default: break;
         }
     }
     @Override protected void overview(JPanel page) {

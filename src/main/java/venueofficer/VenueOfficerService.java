@@ -13,7 +13,7 @@ public final class VenueOfficerService extends SharedDataService {
     }
 
     // A venue with active bookings cannot be deactivated or made too small.
-    public synchronized void venue(String id, String name, String capacity,
+    public void venue(String id, String name, String capacity,
             String location, String facilities, boolean active) throws IOException {
         role(Role.VENUE_OFFICER);
         Record venue = id.isBlank() ? store.newRecord("venue") : get("venue", id);
@@ -36,7 +36,7 @@ public final class VenueOfficerService extends SharedDataService {
         save();
     }
 
-    public synchronized void reviewVenue(String id, boolean approve, String reason)
+    public void reviewVenue(String id, boolean approve, String reason)
             throws IOException {
         role(Role.VENUE_OFFICER);
         Record request = get("request", id);

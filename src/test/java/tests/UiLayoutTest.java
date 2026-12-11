@@ -31,6 +31,7 @@ public final class UiLayoutTest {
     private static final class Page extends RoleDashboard {
         Page(SharedDataService data) { super(data, null, () -> { }); }
         @Override protected void render(String section, JPanel panel) { }
+        @Override protected String[][] summaryCards() { return new String[0][0]; }
         JTable makeTable(JPanel panel, Record row) {
             return table(panel, List.of(row), "description");
         }
@@ -72,13 +73,15 @@ public final class UiLayoutTest {
         TestData data = new TestData();
         for (Role role : Role.values()) {
             data.useRole(role);
-            RoleDashboard dashboard = switch (role) {
-                case EVENT_MANAGER -> new EventManagerDashboard(data, null, () -> { });
-                case EVENT_ORGANISER -> new EventOrganiserDashboard(data, null, () -> { });
-                case PARTICIPANT -> new ParticipantDashboard(data, null, () -> { });
-                case VENUE_OFFICER -> new VenueOfficerDashboard(data, null, () -> { });
-                case FINANCE_OFFICER -> new FinanceOfficerDashboard(data, null, () -> { });
-            };
+            RoleDashboard dashboard;
+            switch (role) {
+                case EVENT_MANAGER: dashboard = new EventManagerDashboard(data, null, () -> { }); break;
+                case EVENT_ORGANISER: dashboard = new EventOrganiserDashboard(data, null, () -> { }); break;
+                case PARTICIPANT: dashboard = new ParticipantDashboard(data, null, () -> { }); break;
+                case VENUE_OFFICER: dashboard = new VenueOfficerDashboard(data, null, () -> { }); break;
+                case FINANCE_OFFICER: dashboard = new FinanceOfficerDashboard(data, null, () -> { }); break;
+                default: throw new AssertionError("Unknown role");
+            }
             for (String section : data.current().sections()) {
                 checkButtons(dashboard.show(section));
             }
@@ -87,14 +90,17 @@ public final class UiLayoutTest {
     }
 
     private static void checkButtons(Component component) {
-        if (component instanceof JButton button && button.getText() != null
-                && !button.getText().isBlank()) {
-            int width = button.getFontMetrics(button.getFont()).stringWidth(button.getText());
-            if (button.getPreferredSize().width <= width + 24) {
-                throw new AssertionError("Button label may be clipped: " + button.getText());
+        if (component instanceof JButton) {
+            JButton button = (JButton) component;
+            if (button.getText() != null && !button.getText().isBlank()) {
+                int width = button.getFontMetrics(button.getFont()).stringWidth(button.getText());
+                if (button.getPreferredSize().width <= width + 24) {
+                    throw new AssertionError("Button label may be clipped: " + button.getText());
+                }
             }
         }
-        if (component instanceof Container container) {
+        if (component instanceof Container) {
+            Container container = (Container) component;
             for (Component child : container.getComponents()) checkButtons(child);
         }
     }

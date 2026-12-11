@@ -18,12 +18,13 @@ public abstract class Account {
     // Polymorphism: the saved role decides which Account subclass and menu are used.
     public static Account from(Record row) {
         Role role=Role.valueOf(row.get("role"));
-        return switch(role) {
-            case EVENT_MANAGER -> new EventManager(row);
-            case EVENT_ORGANISER -> new EventOrganiser(row);
-            case PARTICIPANT -> new Participant(row);
-            case VENUE_OFFICER -> new VenueOfficer(row);
-            case FINANCE_OFFICER -> new FinanceOfficer(row);
-        };
+        switch (role) {
+            case EVENT_MANAGER: return new EventManager(row);
+            case EVENT_ORGANISER: return new EventOrganiser(row);
+            case PARTICIPANT: return new Participant(row);
+            case VENUE_OFFICER: return new VenueOfficer(row);
+            case FINANCE_OFFICER: return new FinanceOfficer(row);
+            default: throw new IllegalArgumentException("Unknown role: " + role);
+        }
     }
 }

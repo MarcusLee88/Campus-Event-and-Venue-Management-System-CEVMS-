@@ -1,7 +1,7 @@
 package venueofficer;
 
-import shared.*;
 import shared.Record;
+import shared.SharedDataService;
 import ui.RoleDashboard;
 import javax.swing.*;
 import java.time.Duration;
@@ -12,12 +12,21 @@ import java.util.*;
 public final class VenueOfficerDashboard extends RoleDashboard {
     private final VenueOfficerService actions;
     public VenueOfficerDashboard(SharedDataService service,JFrame window,Runnable refresh) { super(service,window,refresh); actions=new VenueOfficerService(service); }
+    @Override protected String[][] summaryCards() {
+        return new String[][] {
+            {"VENUES", String.valueOf(service.all("venue").size()), "In inventory"},
+            {"ACTIVE VENUES", String.valueOf(count("venue", "active", "true")), "Available to book"},
+            {"PENDING", String.valueOf(count("request", "status", "pending")), "Requests to review"},
+            {"CONFIRMED", String.valueOf(count("request", "status", "approved")), "Approved bookings"}
+        };
+    }
     @Override protected void render(String section,JPanel page) {
-        switch(section) {
-            case "Venues" -> venues(page);
-            case "Booking Requests" -> requests(page);
-            case "Schedule" -> schedule(page);
-            case "Utilisation" -> utilisation(page);
+        switch (section) {
+            case "Venues": venues(page); break;
+            case "Booking Requests": requests(page); break;
+            case "Schedule": schedule(page); break;
+            case "Utilisation": utilisation(page); break;
+            default: break;
         }
     }
     private void venues(JPanel page) {

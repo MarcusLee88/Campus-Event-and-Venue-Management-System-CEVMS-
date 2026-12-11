@@ -33,13 +33,7 @@ public final class AuthenticationService extends SharedDataService {
     }
 
     // Every account created through the application begins as a Participant.
-    public synchronized Record signup(String name, String email, char[] password)
-            throws IOException {
-        return newUser(name, email, password, Role.PARTICIPANT);
-    }
-
-    private Record newUser(String name, String email, char[] password, Role role)
-            throws IOException {
+    public Record signup(String name, String email, char[] password) throws IOException {
         name = required(name, "Name");
         email = required(email, "Email").toLowerCase(Locale.ROOT);
         if (password.length < 8) {
@@ -55,8 +49,8 @@ public final class AuthenticationService extends SharedDataService {
         new SecureRandom().nextBytes(saltBytes);
         String salt = Base64.getEncoder().encodeToString(saltBytes);
         Record user = store.newRecord("user").set("name", name).set("email", email)
-                .set("phone", "").set("role", role.name()).set("active", true)
-                .set("roleId", nextRoleId(role))
+                .set("phone", "").set("role", Role.PARTICIPANT.name()).set("active", true)
+                .set("roleId", nextRoleId(Role.PARTICIPANT))
                 .set("salt", salt).set("hash", hash(password, salt));
         store.add(user);
         save();
@@ -65,7 +59,7 @@ public final class AuthenticationService extends SharedDataService {
     }
 
     // The saved role selects its Account subclass and dashboard menu.
-    public synchronized Account login(String email, char[] password) {
+    public Account login(String email, char[] password) {
         for (Record user : all("user")) {
             boolean correctEmail = user.get("email").equalsIgnoreCase(email.trim());
             boolean active = user.get("active").equals("true");
@@ -79,7 +73,7 @@ public final class AuthenticationService extends SharedDataService {
         throw new IllegalArgumentException("Invalid email, password, or inactive account");
     }
 
-    public synchronized void profile(String name, String phone) throws IOException {
+    public void profile(String name, String phone) throws IOException {
         if (current() == null) {
             throw new IllegalStateException("Sign in first");
         }

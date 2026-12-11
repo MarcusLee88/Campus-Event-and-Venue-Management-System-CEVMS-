@@ -81,13 +81,26 @@ public final class Main {
 
     // The saved role chooses one of five separate dashboard classes.
     private void openDashboard() {
-        dashboard = switch (service.current().role()) {
-            case EVENT_MANAGER -> new EventManagerDashboard(service, window, this::showSection);
-            case EVENT_ORGANISER -> new EventOrganiserDashboard(service, window, this::showSection);
-            case PARTICIPANT -> new ParticipantDashboard(service, window, this::showSection);
-            case VENUE_OFFICER -> new VenueOfficerDashboard(service, window, this::showSection);
-            case FINANCE_OFFICER -> new FinanceOfficerDashboard(service, window, this::showSection);
-        };
+        // A different dashboard class is created for each account role.
+        switch (service.current().role()) {
+            case EVENT_MANAGER:
+                dashboard = new EventManagerDashboard(service, window, this::showSection);
+                break;
+            case EVENT_ORGANISER:
+                dashboard = new EventOrganiserDashboard(service, window, this::showSection);
+                break;
+            case PARTICIPANT:
+                dashboard = new ParticipantDashboard(service, window, this::showSection);
+                break;
+            case VENUE_OFFICER:
+                dashboard = new VenueOfficerDashboard(service, window, this::showSection);
+                break;
+            case FINANCE_OFFICER:
+                dashboard = new FinanceOfficerDashboard(service, window, this::showSection);
+                break;
+            default:
+                throw new IllegalStateException("Unknown account role");
+        }
 
         JPanel root = new JPanel(new BorderLayout());
         root.setBackground(Theme.PALE);
@@ -160,7 +173,8 @@ public final class Main {
         content.repaint();
     }
 
-    @FunctionalInterface private interface Task { void run() throws Exception; }
+    // A button action can perform a task that might fail validation or file I/O.
+    private interface Task { void run() throws Exception; }
 
     private void doAction(Task task) {
         try {
@@ -185,7 +199,9 @@ public final class Main {
         }
         if (!Theme.confirm(window,title,fieldsPanel)) return null;
         Map<String, String> result = new LinkedHashMap<>();
-        fields.forEach((key, input) -> result.put(key, input.getText().trim()));
+        for (String label : labels) {
+            result.put(label, fields.get(label).getText().trim());
+        }
         return result;
     }
 }

@@ -1,7 +1,7 @@
 package financeofficer;
 
-import shared.*;
 import shared.Record;
+import shared.SharedDataService;
 import ui.RoleDashboard;
 import javax.swing.*;
 import java.util.*;
@@ -10,12 +10,21 @@ import java.util.*;
 public final class FinanceOfficerDashboard extends RoleDashboard {
     private final FinanceOfficerService actions;
     public FinanceOfficerDashboard(SharedDataService service,JFrame window,Runnable refresh) { super(service,window,refresh); actions=new FinanceOfficerService(service); }
+    @Override protected String[][] summaryCards() {
+        return new String[][] {
+            {"PENDING PAYMENTS", String.valueOf(count("payment", "status", "pending")), "To verify"},
+            {"VERIFIED", String.valueOf(count("payment", "status", "verified")), "Payment records"},
+            {"PENDING REFUNDS", String.valueOf(count("refund", "status", "pending")), "To process"},
+            {"REGISTRATIONS", String.valueOf(service.all("registration").size()), "Across events"}
+        };
+    }
     @Override protected void render(String section,JPanel page) {
-        switch(section) {
-            case "Payments" -> payments(page);
-            case "Refunds" -> refunds(page);
-            case "Balances" -> balances(page);
-            case "Event Fees" -> fees(page);
+        switch (section) {
+            case "Payments": payments(page); break;
+            case "Refunds": refunds(page); break;
+            case "Balances": balances(page); break;
+            case "Event Fees": fees(page); break;
+            default: break;
         }
     }
     private void payments(JPanel page) {

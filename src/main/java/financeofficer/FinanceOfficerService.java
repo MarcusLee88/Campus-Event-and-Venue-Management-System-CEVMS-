@@ -13,7 +13,7 @@ public final class FinanceOfficerService extends SharedDataService {
     }
 
     // The decision is copied to the participant's registration payment status.
-    public synchronized void reviewPayment(String id, boolean approve, String reason)
+    public void reviewPayment(String id, boolean approve, String reason)
             throws IOException {
         role(Role.FINANCE_OFFICER);
         Record payment = get("payment", id);
@@ -28,7 +28,7 @@ public final class FinanceOfficerService extends SharedDataService {
     }
 
     // Refund requests are created by qualifying withdrawals or cancellations.
-    public synchronized void processRefund(String id, boolean paid, String reason)
+    public void processRefund(String id, boolean paid, String reason)
             throws IOException {
         role(Role.FINANCE_OFFICER);
         Record refund = get("refund", id);
@@ -41,7 +41,7 @@ public final class FinanceOfficerService extends SharedDataService {
     }
 
     // The fee is fixed once a participant has registered or registration has opened.
-    public synchronized void setFee(String eventId, String amount) throws IOException {
+    public void setFee(String eventId, String amount) throws IOException {
         role(Role.FINANCE_OFFICER);
         Record event = event(eventId);
         for (Record row : all("registration")) {

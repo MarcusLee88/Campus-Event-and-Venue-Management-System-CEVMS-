@@ -41,7 +41,7 @@ Java package names cannot contain spaces. NetBeans shows these simple package na
 | `shared` | `Account.java`, `Role.java` | Base account class, role names, and the factory that creates the correct role account. |
 | `shared` | `Record.java`, `TextStore.java` | A text record and the reader/writer for `data/cevms.txt`. |
 | `shared` | `SharedDataService.java` | Gives all role services the same records, signed-in account, validation helpers, and save operation. |
-| `ui` | `RoleDashboard.java`, `Theme.java` | Shared Swing controls and APU colours for the five dashboards, with no external UI library. |
+| `ui` | `LoginPanel.java`, `RoleDashboard.java`, `Theme.java` | Centred login form, shared dashboard controls, and APU colours, with no external UI library. |
 | `eventmanager` | `EventManager.java`, `EventManagerDashboard.java`, `EventManagerService.java` | Manager identity/menu, pages, and rules for proposals, accounts, categories, policies, and cancellation. |
 | `eventorganiser` | `EventOrganiser.java`, `EventOrganiserDashboard.java`, `EventOrganiserService.java` | Organiser identity/menu, pages, and rules for proposals, venues, registration, attendance, and updates. |
 | `participant` | `Participant.java`, `ParticipantDashboard.java`, `ParticipantService.java` | Participant identity/menu, pages, and rules for registration, withdrawal, payment submission, and feedback. |
@@ -49,7 +49,20 @@ Java package names cannot contain spaces. NetBeans shows these simple package na
 | `financeofficer` | `FinanceOfficer.java`, `FinanceOfficerDashboard.java`, `FinanceOfficerService.java` | Finance Officer identity/menu, pages, and rules for payment, refund, and fee changes. |
 | `tests` under **Test Packages** | `WorkflowTest.java`, `UiLayoutTest.java` | Check the five-role workflow, text persistence, and text layout. |
 
-Each role package has the same three-part pattern: the account class says which role and menu sections it has; the dashboard displays pages and collects form input; the service checks business rules and saves changes. `Account` and its five subclasses demonstrate abstraction, inheritance, overriding, and polymorphism.
+Each role package has the same three-part pattern: the account class says which role and menu sections it has; the dashboard displays pages, statistics, and forms; the service checks business rules and saves changes. `Account` and its five subclasses demonstrate abstraction, inheritance, overriding, and polymorphism.
+
+## How to read the code with the lecture materials
+
+Start with `app/Main.java`: it creates the Swing window, handles sign-in, and selects a dashboard. Then read one role package, such as `participant`: its `Participant` class identifies the role, its `ParticipantDashboard` builds the screens, and its `ParticipantService` checks and saves actions. Read `shared/Record.java` and `shared/TextStore.java` last to see how objects become lines in the `.txt` file.
+
+| Lecture or tutorial topic | Code example |
+| --- | --- |
+| Classes, encapsulation, and objects (Labs 3–5) | `Record`, the five role classes, and their services |
+| Inheritance, abstraction, and overriding (Labs 6–7) | `Account` and `RoleDashboard` with their role-specific subclasses |
+| Swing, AWT, and button events (Lab 8) | `Main`, `LoginPanel`, and each role dashboard |
+| Exceptions and text-file I/O (Lab 9) | `SharedDataService` validation and `TextStore` loading/saving |
+
+The short `e -> { ... }` syntax means “run this code when the button is clicked”; it is a shorter way to write the `ActionListener` from the GUI lecture. `() -> { ... }` passes a role action to the shared button helper. `List` and `Map` hold groups of records and form values; `LocalDateTime` compares event deadlines. Password hashing and custom `Graphics2D` painting stay in the shared login and UI classes because account security and the requested rounded Version 2.0 design need them. All role business rules use ordinary methods, loops, and `if` statements.
 
 To run the workflow test:
 

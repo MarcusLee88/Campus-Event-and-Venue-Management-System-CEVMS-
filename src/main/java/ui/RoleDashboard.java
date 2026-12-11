@@ -52,65 +52,20 @@ public abstract class RoleDashboard {
         table(page, service.all("event"), "title", "start", "status", "capacity", "fee", "venue");
     }
 
-    /** Four live summary cards, selected for the signed-in role. */
+    /** Each role supplies its own numbers; this class only draws the cards. */
     protected void stats(JPanel page) {
-        int events=service.all("event").size();
-        int registrations=service.all("registration").size();
-        int attended=count("registration","attended","true");
-        String[][] items=switch(service.current().role()) {
-            case EVENT_MANAGER -> new String[][]{
-                {"TOTAL EVENTS",String.valueOf(events),"All proposals"},
-                {"AWAITING REVIEW",String.valueOf(count("event","status","submitted")),"Submitted events"},
-                {"OPEN EVENTS",String.valueOf(count("event","status","open")),"Taking registrations"},
-                {"ATTENDANCE",String.valueOf(attended),"Marked present"}};
-            case EVENT_ORGANISER -> new String[][]{
-                {"MY EVENTS",String.valueOf(count("event","organiser",service.current().id())),"Proposals created"},
-                {"OPEN EVENTS",String.valueOf(countOwnedEvents("open")),"Taking registrations"},
-                {"VENUE REQUESTS",String.valueOf(count("request","organiser",service.current().id())),"Requests made"},
-                {"REGISTRATIONS",String.valueOf(countOwnedRegistrations()),"For my events"}};
-            case PARTICIPANT -> new String[][]{
-                {"AVAILABLE EVENTS",String.valueOf(count("event","status","open")),"Open now"},
-                {"MY REGISTRATIONS",String.valueOf(count("registration","participant",service.current().id())),"Event sign-ups"},
-                {"ATTENDED",String.valueOf(countOwnAttendance()),"Events attended"},
-                {"MY FEEDBACK",String.valueOf(count("feedback","participant",service.current().id())),"Reviews shared"}};
-            case VENUE_OFFICER -> new String[][]{
-                {"VENUES",String.valueOf(service.all("venue").size()),"In inventory"},
-                {"ACTIVE VENUES",String.valueOf(count("venue","active","true")),"Available to book"},
-                {"PENDING",String.valueOf(count("request","status","pending")),"Requests to review"},
-                {"CONFIRMED",String.valueOf(count("request","status","approved")),"Approved bookings"}};
-            case FINANCE_OFFICER -> new String[][]{
-                {"PENDING PAYMENTS",String.valueOf(count("payment","status","pending")),"To verify"},
-                {"VERIFIED",String.valueOf(count("payment","status","verified")),"Payment records"},
-                {"PENDING REFUNDS",String.valueOf(count("refund","status","pending")),"To process"},
-                {"REGISTRATIONS",String.valueOf(registrations),"Across events"}};
-        };
+        String[][] items = summaryCards();
         JPanel cards=new JPanel(new GridLayout(1,4,12,0)); cards.setOpaque(false);
         cards.setAlignmentX(Component.LEFT_ALIGNMENT);
         cards.setMaximumSize(new Dimension(Integer.MAX_VALUE,125));
         for(String[] item:items) cards.add(Theme.statCard(item[0],item[1],item[2]));
         page.add(cards); page.add(Box.createVerticalStrut(22));
     }
-    private int count(String type,String field,String value) {
+    protected abstract String[][] summaryCards();
+
+    protected int count(String type,String field,String value) {
         int total=0;
         for(Record row:service.all(type)) if(row.get(field).equals(value)) total++;
-        return total;
-    }
-    private int countOwnedEvents(String status) {
-        int total=0;
-        for(Record row:service.all("event"))
-            if(row.get("organiser").equals(service.current().id())&&row.get("status").equals(status)) total++;
-        return total;
-    }
-    private int countOwnedRegistrations() {
-        int total=0;
-        for(Record row:service.all("registration"))
-            if(service.get("event",row.get("event")).get("organiser").equals(service.current().id())) total++;
-        return total;
-    }
-    private int countOwnAttendance() {
-        int total=0;
-        for(Record row:service.all("registration"))
-            if(row.get("participant").equals(service.current().id())&&row.get("attended").equals("true")) total++;
         return total;
     }
 
@@ -277,7 +232,8 @@ public abstract class RoleDashboard {
         });
     }
 
-    @FunctionalInterface protected interface Task { void run() throws Exception; }
+    // Each button runs one task and displays an error if the task fails.
+    protected interface Task { void run() throws Exception; }
 
     protected void error(Exception e) {
         Theme.alert(window,"Action could not be completed",e.getMessage(),Theme.RED);
@@ -327,11 +283,16 @@ public abstract class RoleDashboard {
             return null;
         }
         Map<String, String> result = new LinkedHashMap<>();
-        fields.forEach((key, input) -> {
-            String value=input instanceof JComboBox<?> box
-                    ? String.valueOf(box.getSelectedItem()) : ((JTextField)input).getText().trim();
-            result.put(key,value);
-        });
+        for (String label : labels) {
+            JComponent input = fields.get(label);
+            String value;
+            if (input instanceof JComboBox) {
+                value = String.valueOf(((JComboBox<?>) input).getSelectedItem());
+            } else {
+                value = ((JTextField) input).getText().trim();
+            }
+            result.put(label, value);
+        }
         return result;
     }
 

@@ -14,15 +14,36 @@ public final class EventOrganiserService extends SharedDataService {
         super(shared);
     }
 
-    public synchronized Record createEvent(Map<String, String> fields) throws IOException {
+    public Record createEvent(Map<String, String> fields) throws IOException {
         role(Role.EVENT_ORGANISER);
+        Record event = store.newRecord("event")
+                .set("organiser", current().id())
+                .set("status", "draft").set("remarks", "").set("venue", "");
+        fillEventDetails(event, fields);
+        store.add(event);
+        save();
+        return event;
+    }
+
+    public void editEvent(String id, Map<String, String> fields)
+            throws IOException {
+        Record event = event(id);
+        owner(event);
+        if (!List.of("draft", "rejected").contains(event.get("status"))) {
+            throw new IllegalStateException("Only draft or rejected events can be edited");
+        }
+        fillEventDetails(event, fields);
+        save();
+    }
+
+    // Creation and editing use the same checks, so the rules stay consistent.
+    private void fillEventDetails(Record event, Map<String, String> fields) {
         String title = required(fields.get("title"), "Title");
         get("category", required(fields.get("category"), "Category ID"));
         Record policy = get("policy", required(fields.get("policy"), "Policy ID"));
         LocalDateTime start = date(fields.get("start"));
         LocalDateTime end = date(fields.get("end"));
         LocalDateTime deadline = date(fields.get("deadline"));
-        // Events must be in the future, with the deadline no later than the start.
         if (!end.isAfter(start) || deadline.isAfter(start)
                 || !start.isAfter(LocalDateTime.now())) {
             throw new IllegalArgumentException("Use a future start, end after start, and registration deadline no later than start");
@@ -31,50 +52,15 @@ public final class EventOrganiserService extends SharedDataService {
         if (capacity > policy.number("capacity")) {
             throw new IllegalArgumentException("Capacity exceeds policy limit");
         }
-        Record event = store.newRecord("event")
-                .set("organiser", current().id()).set("title", title)
+        double fee = money(fields.get("fee"));
+        event.set("title", title)
                 .set("description", fields.getOrDefault("description", ""))
                 .set("category", fields.get("category")).set("policy", fields.get("policy"))
                 .set("start", start).set("end", end).set("deadline", deadline)
-                .set("capacity", capacity).set("fee", money(fields.get("fee")))
-                .set("status", "draft").set("remarks", "").set("venue", "");
-        store.add(event);
-        save();
-        return event;
+                .set("capacity", capacity).set("fee", fee);
     }
 
-    public synchronized void editEvent(String id, Map<String, String> fields)
-            throws IOException {
-        Record event = event(id);
-        owner(event);
-        if (!List.of("draft", "rejected").contains(event.get("status"))) {
-            throw new IllegalStateException("Only draft or rejected events can be edited");
-        }
-        if (!fields.containsKey("title")) {
-            throw new IllegalArgumentException("Missing event fields");
-        }
-        get("category", required(fields.get("category"), "Category ID"));
-        Record policy = get("policy", required(fields.get("policy"), "Policy ID"));
-        LocalDateTime start = date(fields.get("start"));
-        LocalDateTime end = date(fields.get("end"));
-        LocalDateTime deadline = date(fields.get("deadline"));
-        if (!end.isAfter(start) || deadline.isAfter(start)
-                || !start.isAfter(LocalDateTime.now())) {
-            throw new IllegalArgumentException("Invalid event dates");
-        }
-        int capacity = positive(fields.get("capacity"), "Capacity");
-        if (capacity > policy.number("capacity")) {
-            throw new IllegalArgumentException("Capacity exceeds policy limit");
-        }
-        event.set("title", required(fields.get("title"), "Title"))
-                .set("description", fields.getOrDefault("description", ""))
-                .set("category", fields.get("category")).set("policy", fields.get("policy"))
-                .set("start", start).set("end", end).set("deadline", deadline)
-                .set("capacity", capacity).set("fee", money(fields.get("fee")));
-        save();
-    }
-
-    public synchronized void submit(String id) throws IOException {
+    public void submit(String id) throws IOException {
         Record event = event(id);
         owner(event);
         if (!List.of("draft", "rejected").contains(event.get("status"))) {
@@ -84,7 +70,7 @@ public final class EventOrganiserService extends SharedDataService {
         save();
     }
 
-    public synchronized void requestVenue(String eventId, String venueId)
+    public void requestVenue(String eventId, String venueId)
             throws IOException {
         Record event = event(eventId);
         owner(event);
@@ -111,7 +97,7 @@ public final class EventOrganiserService extends SharedDataService {
         save();
     }
 
-    public synchronized void registrationSwitch(String id, boolean open)
+    public void registrationSwitch(String id, boolean open)
             throws IOException {
         Record event = event(id);
         owner(event);
@@ -137,7 +123,7 @@ public final class EventOrganiserService extends SharedDataService {
         save();
     }
 
-    public synchronized void attendance(String id, boolean attended) throws IOException {
+    public void attendance(String id, boolean attended) throws IOException {
         Record registration = registration(id);
         Record event = event(registration.get("event"));
         owner(event);
@@ -150,7 +136,7 @@ public final class EventOrganiserService extends SharedDataService {
         save();
     }
 
-    public synchronized void update(String eventId, String message) throws IOException {
+    public void update(String eventId, String message) throws IOException {
         Record event = event(eventId);
         owner(event);
         store.add(store.newRecord("update").set("event", eventId)

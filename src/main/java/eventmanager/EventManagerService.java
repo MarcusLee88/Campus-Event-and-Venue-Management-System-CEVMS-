@@ -13,7 +13,7 @@ public final class EventManagerService extends SharedDataService {
     }
 
     // A manager must keep their own manager access to avoid locking out the system.
-    public synchronized void account(String id, Role newRole, boolean active) throws IOException {
+    public void account(String id, Role newRole, boolean active) throws IOException {
         role(Role.EVENT_MANAGER);
         Record user = get("user", id);
         if (user.id().equals(current().id()) && (!active || newRole != Role.EVENT_MANAGER)) {
@@ -26,7 +26,7 @@ public final class EventManagerService extends SharedDataService {
         save();
     }
 
-    public synchronized void category(String name) throws IOException {
+    public void category(String name) throws IOException {
         role(Role.EVENT_MANAGER);
         name = required(name, "Category");
         for (Record row : all("category")) {
@@ -39,7 +39,7 @@ public final class EventManagerService extends SharedDataService {
     }
 
     // A policy controls both event capacity and the withdrawal refund cutoff.
-    public synchronized void policy(String name, String cap, String hours) throws IOException {
+    public void policy(String name, String cap, String hours) throws IOException {
         role(Role.EVENT_MANAGER);
         Record policy = store.newRecord("policy").set("name", required(name, "Policy"))
                 .set("capacity", positive(cap, "Capacity"))
@@ -48,7 +48,7 @@ public final class EventManagerService extends SharedDataService {
         save();
     }
 
-    public synchronized void reviewEvent(String id, boolean approve, String remarks)
+    public void reviewEvent(String id, boolean approve, String remarks)
             throws IOException {
         role(Role.EVENT_MANAGER);
         Record event = event(id);
@@ -76,7 +76,7 @@ public final class EventManagerService extends SharedDataService {
         }
     }
 
-    public synchronized void cancelEvent(String id, String reason) throws IOException {
+    public void cancelEvent(String id, String reason) throws IOException {
         role(Role.EVENT_MANAGER);
         Record event = event(id);
         if (List.of("cancelled", "completed").contains(event.get("status"))) {

@@ -1,7 +1,7 @@
 package eventorganiser;
 
-import shared.*;
 import shared.Record;
+import shared.SharedDataService;
 import ui.RoleDashboard;
 import javax.swing.*;
 import java.util.*;
@@ -10,12 +10,31 @@ import java.util.*;
 public final class EventOrganiserDashboard extends RoleDashboard {
     private final EventOrganiserService actions;
     public EventOrganiserDashboard(SharedDataService service,JFrame window,Runnable refresh) { super(service,window,refresh); actions=new EventOrganiserService(service); }
+    @Override protected String[][] summaryCards() {
+        int openEvents = 0;
+        int registrations = 0;
+        for (Record event : service.all("event")) {
+            if (event.get("organiser").equals(service.current().id())
+                    && event.get("status").equals("open")) openEvents++;
+        }
+        for (Record registration : service.all("registration")) {
+            Record event = service.get("event", registration.get("event"));
+            if (event.get("organiser").equals(service.current().id())) registrations++;
+        }
+        return new String[][] {
+            {"MY EVENTS", String.valueOf(count("event", "organiser", service.current().id())), "Proposals created"},
+            {"OPEN EVENTS", String.valueOf(openEvents), "Taking registrations"},
+            {"VENUE REQUESTS", String.valueOf(count("request", "organiser", service.current().id())), "Requests made"},
+            {"REGISTRATIONS", String.valueOf(registrations), "For my events"}
+        };
+    }
     @Override protected void render(String section,JPanel page) {
-        switch(section) {
-            case "My Events" -> events(page);
-            case "Venue Requests" -> requests(page);
-            case "Registrations" -> registrations(page);
-            case "Updates & Feedback" -> updates(page);
+        switch (section) {
+            case "My Events": events(page); break;
+            case "Venue Requests": requests(page); break;
+            case "Registrations": registrations(page); break;
+            case "Updates & Feedback": updates(page); break;
+            default: break;
         }
     }
     @Override protected void overview(JPanel page) {

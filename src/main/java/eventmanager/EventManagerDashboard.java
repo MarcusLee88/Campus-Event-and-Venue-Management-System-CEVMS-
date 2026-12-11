@@ -1,7 +1,8 @@
 package eventmanager;
 
-import shared.*;
 import shared.Record;
+import shared.Role;
+import shared.SharedDataService;
 import ui.RoleDashboard;
 import ui.Theme;
 import javax.swing.*;
@@ -13,13 +14,22 @@ import java.util.*;
 public final class EventManagerDashboard extends RoleDashboard {
     private final EventManagerService actions;
     public EventManagerDashboard(SharedDataService service,JFrame window,Runnable refresh) { super(service,window,refresh); actions=new EventManagerService(service); }
+    @Override protected String[][] summaryCards() {
+        return new String[][] {
+            {"TOTAL EVENTS", String.valueOf(service.all("event").size()), "All proposals"},
+            {"AWAITING REVIEW", String.valueOf(count("event", "status", "submitted")), "Submitted events"},
+            {"OPEN EVENTS", String.valueOf(count("event", "status", "open")), "Taking registrations"},
+            {"ATTENDANCE", String.valueOf(count("registration", "attended", "true")), "Marked present"}
+        };
+    }
     @Override protected void render(String section,JPanel page) {
-        switch(section) {
-            case "Proposals" -> proposals(page);
-            case "Accounts" -> accounts(page);
-            case "Categories" -> categories(page);
-            case "Policies" -> policies(page);
-            case "Trends" -> trends(page);
+        switch (section) {
+            case "Proposals": proposals(page); break;
+            case "Accounts": accounts(page); break;
+            case "Categories": categories(page); break;
+            case "Policies": policies(page); break;
+            case "Trends": trends(page); break;
+            default: break;
         }
     }
     private void proposals(JPanel page) {
