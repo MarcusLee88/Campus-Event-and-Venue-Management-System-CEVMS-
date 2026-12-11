@@ -50,7 +50,7 @@ public final class UiLayoutTest {
         if (button.getPreferredSize().width <= textWidth + 24) {
             throw new AssertionError("Button label may be clipped");
         }
-        JButton signupLink = Theme.linkButton("Create Participant Account");
+        JButton signupLink = Theme.linkButton("Don't have an account? Create participant account");
         if (signupLink.isContentAreaFilled() || signupLink.getPreferredSize().width <=
                 signupLink.getFontMetrics(signupLink.getFont()).stringWidth(signupLink.getText())) {
             throw new AssertionError("Sign-up link should be unfilled and fully readable");
