@@ -24,8 +24,6 @@ Dates use `YYYY-MM-DDTHH:MM` in Malaysia local time, for example `2027-01-15T09:
 
 All persistent records live in the readable UTF-8 [`data/cevms.txt`](data/cevms.txt) file. The program saves it by replacing one snapshot after each successful change. Passwords are stored as salted PBKDF2 hashes.
 
-See [`ID_GUIDE.md`](ID_GUIDE.md) before changing any record ID. Other records may refer to it, so matching reference fields must change together.
-
 ## Code map
 
 Java package names cannot contain spaces. NetBeans shows these simple package names directly under **Source Packages**:
