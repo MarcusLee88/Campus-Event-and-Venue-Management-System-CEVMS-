@@ -1,15 +1,32 @@
 package tests;
 
+import eventmanager.EventManagerDashboard;
+import eventorganiser.EventOrganiserDashboard;
+import financeofficer.FinanceOfficerDashboard;
+import participant.ParticipantDashboard;
+import shared.Account;
 import shared.Record;
+import shared.Role;
 import shared.SharedDataService;
 import ui.RoleDashboard;
 import ui.Theme;
+import venueofficer.VenueOfficerDashboard;
 import javax.swing.*;
+import java.awt.Component;
+import java.awt.Container;
 import java.nio.file.Files;
 import java.util.List;
 
 /** Checks that long table values and button labels have enough display space. */
 public final class UiLayoutTest {
+    private static final class TestData extends SharedDataService {
+        TestData() throws Exception { super(Files.createTempFile("cevms-ui-", ".txt")); }
+        void useRole(Role role) {
+            setCurrent(Account.from(new Record("user").set("name", "Test User")
+                    .set("role", role.name()).set("active", true)));
+        }
+    }
+
     private static final class Page extends RoleDashboard {
         Page(SharedDataService data) { super(data, null, () -> { }); }
         @Override protected void render(String section, JPanel panel) { }
@@ -33,6 +50,34 @@ public final class UiLayoutTest {
         if (button.getPreferredSize().width <= textWidth + 24) {
             throw new AssertionError("Button label may be clipped");
         }
+        // Every role page should render and size its action buttons for their labels.
+        TestData data = new TestData();
+        for (Role role : Role.values()) {
+            data.useRole(role);
+            RoleDashboard dashboard = switch (role) {
+                case EVENT_MANAGER -> new EventManagerDashboard(data, null, () -> { });
+                case EVENT_ORGANISER -> new EventOrganiserDashboard(data, null, () -> { });
+                case PARTICIPANT -> new ParticipantDashboard(data, null, () -> { });
+                case VENUE_OFFICER -> new VenueOfficerDashboard(data, null, () -> { });
+                case FINANCE_OFFICER -> new FinanceOfficerDashboard(data, null, () -> { });
+            };
+            for (String section : data.current().sections()) {
+                checkButtons(dashboard.show(section));
+            }
+        }
         System.out.println("UI text layout checks passed");
+    }
+
+    private static void checkButtons(Component component) {
+        if (component instanceof JButton button && button.getText() != null
+                && !button.getText().isBlank()) {
+            int width = button.getFontMetrics(button.getFont()).stringWidth(button.getText());
+            if (button.getPreferredSize().width <= width + 24) {
+                throw new AssertionError("Button label may be clipped: " + button.getText());
+            }
+        }
+        if (component instanceof Container container) {
+            for (Component child : container.getComponents()) checkButtons(child);
+        }
     }
 }
