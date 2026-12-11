@@ -8,7 +8,7 @@ In NetBeans, choose **File → Open Project** and select this folder (the folder
 
 ```sh
 javac -d build/classes $(find src/main/java -name '*.java')
-java -cp build/classes edu.apu.cevms.Main
+java -cp build/classes app.Main
 ```
 
 Run from the project folder so `data/cevms.txt` is found. The file is created and updated automatically. Back it up before replacing or deleting it. The first account you create becomes Event Manager; its password must have at least eight characters. Sign in as that manager to create Organiser, Venue Officer, and Finance Officer accounts. Participants may create their own accounts on the sign-in screen.
@@ -24,23 +24,32 @@ Dates use `YYYY-MM-DDTHH:MM` in Malaysia local time, for example `2027-01-15T09:
 
 All persistent records live in the readable UTF-8 [`data/cevms.txt`](data/cevms.txt) file. The program saves it by replacing one snapshot after each successful change. Passwords are stored as salted PBKDF2 hashes.
 
-The five role areas are in separate source packages so each group member can own one:
+## Code map
 
-| Group role | Source package | Main classes |
+Java package names cannot contain spaces. NetBeans shows these simple package names directly under **Source Packages**:
+
+| Package | Files | Purpose |
 | --- | --- | --- |
-| Event Manager | `edu.apu.cevms.roles.manager` | `EventManager`, `EventManagerDashboard`, `EventManagerService` |
-| Event Organiser | `edu.apu.cevms.roles.organiser` | `EventOrganiser`, `EventOrganiserDashboard`, `EventOrganiserService` |
-| Participant | `edu.apu.cevms.roles.participant` | `Participant`, `ParticipantDashboard`, `ParticipantService` |
-| Venue Officer | `edu.apu.cevms.roles.venue` | `VenueOfficer`, `VenueOfficerDashboard`, `VenueOfficerService` |
-| Finance Officer | `edu.apu.cevms.roles.finance` | `FinanceOfficer`, `FinanceOfficerDashboard`, `FinanceOfficerService` |
+| `app` | `Main.java` | Starts the Swing application, shows login, and opens the signed-in role's dashboard. |
+| `login` | `AuthenticationService.java` | Creates accounts, checks passwords, signs users in, and saves profile edits. |
+| `shared` | `Account.java`, `Role.java` | Base account class, role names, and the factory that creates the correct role account. |
+| `shared` | `Record.java`, `TextStore.java` | A text record and the reader/writer for `data/cevms.txt`. |
+| `shared` | `SharedDataService.java` | Gives all role services the same records, signed-in account, validation helpers, and save operation. |
+| `ui` | `RoleDashboard.java` | Common Swing table, form, button, and message helpers for the five dashboards. |
+| `eventmanager` | `EventManager.java`, `EventManagerDashboard.java`, `EventManagerService.java` | Manager identity/menu, pages, and rules for proposals, accounts, categories, policies, and cancellation. |
+| `eventorganiser` | `EventOrganiser.java`, `EventOrganiserDashboard.java`, `EventOrganiserService.java` | Organiser identity/menu, pages, and rules for proposals, venues, registration, attendance, and updates. |
+| `participant` | `Participant.java`, `ParticipantDashboard.java`, `ParticipantService.java` | Participant identity/menu, pages, and rules for registration, withdrawal, payment submission, and feedback. |
+| `venueofficer` | `VenueOfficer.java`, `VenueOfficerDashboard.java`, `VenueOfficerService.java` | Venue Officer identity/menu, pages, and rules for venues, requests, and booking overlap checks. |
+| `financeofficer` | `FinanceOfficer.java`, `FinanceOfficerDashboard.java`, `FinanceOfficerService.java` | Finance Officer identity/menu, pages, and rules for payment, refund, and fee changes. |
+| `tests` under **Test Packages** | `WorkflowTest.java` | Runs a complete five-role workflow with a temporary text file. |
 
-Shared code also has defined ownership. `auth/AuthenticationService` handles sign-in, account creation, and profiles. `TextStore` reads and writes the common `.txt` file, `SharedDataService` provides shared record access and validation, and `Record` is the common data type. `ui/RoleDashboard` provides shared Swing widgets only. `Main` starts the app and chooses the correct role dashboard. Each role service owns that role's business actions, while all five use the same records. `Account` and its five subclasses demonstrate abstraction, inheritance, overriding, and polymorphism.
+Each role package has the same three-part pattern: the account class says which role and menu sections it has; the dashboard displays pages and collects form input; the service checks business rules and saves changes. `Account` and its five subclasses demonstrate abstraction, inheritance, overriding, and polymorphism.
 
 To run the workflow test:
 
 ```sh
 javac -d build/classes $(find src/main/java src/test/java -name '*.java')
-java -cp build/classes edu.apu.cevms.WorkflowTest
+java -cp build/classes tests.WorkflowTest
 ```
 
 The assignment report still needs your group members' names, IDs, intake code, individual contributions, screenshots from your own run, and GenAI declaration/prompt logs. The assignment labels AI usage as Yellow and requires your group to understand and substantially adapt AI-assisted output before submission.
