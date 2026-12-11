@@ -1,0 +1,7 @@
+# CEVMS text data | type<TAB>id<TAB>field=value | UTF-8 URL-encoded values
+policy	8bd9be00-778b-4c50-83e3-dfe17915bf51	name=Standard	capacity=500	refundHours=48
+category	80de9c62-20ac-4b45-b1d1-2236de1b120c	name=Academic	active=true
+category	7258c51e-b17a-4393-9bea-4ea74df4282b	name=Sports	active=true
+category	fc4101e9-9443-47a4-aea0-e722649b8213	name=Culture	active=true
+category	0c3b8ae3-27a4-4a37-914d-8e26fa2e644c	name=Technology	active=true
+category	40d5e3c3-2e38-4d4e-94c6-a3540de758b0	name=Community	active=true
