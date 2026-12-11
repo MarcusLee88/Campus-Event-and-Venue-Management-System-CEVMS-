@@ -1,13 +1,13 @@
 # Campus Event and Venue Management System (CEVMS)
 
-Java Swing desktop application for the APU OODJ group assignment. The Apache NetBeans project name is **Campus Event and Venue Management System (CEVMS)**. There is no website URL: run the desktop program in NetBeans.
+Java Swing desktop application for the APU OODJ group assignment. This is a **NetBeans Ant project**, named **Campus Event and Venue Management System (CEVMS)**. There is no website URL: run the desktop program in NetBeans.
 
 ## Run in Apache NetBeans
 
-Open this folder as a Maven project and run `edu.apu.cevms.Main`. Java 17 or newer is required. The project uses only standard Java libraries; Maven is useful for NetBeans project recognition but no downloads are needed. Alternatively, from this folder:
+In NetBeans, choose **File → Open Project** and select this folder (the folder containing `build.xml` and `nbproject`). It will show the familiar **Source Packages**, **Test Packages**, **Libraries**, and **Test Libraries** layout. Press **F6** to run the project. Java 17 or newer is required; no Maven or external libraries are needed. Alternatively, from this folder:
 
 ```sh
-javac -d build/classes src/main/java/edu/apu/cevms/*.java
+javac -d build/classes $(find src/main/java -name '*.java')
 java -cp build/classes edu.apu.cevms.Main
 ```
 
@@ -22,12 +22,24 @@ Run from the project folder so `data/cevms.txt` is found. The file is created an
 
 Dates use `YYYY-MM-DDTHH:MM` in Malaysia local time, for example `2027-01-15T09:00`. Refund eligibility is controlled by the event's capacity/refund policy. A cancellation queues refunds for verified payments. This is a manual payment recording workflow; it does not transfer money.
 
-All persistent records live in the readable UTF-8 [`data/cevms.txt`](data/cevms.txt) file. The program saves it by replacing one snapshot after each successful change. Passwords are stored as salted PBKDF2 hashes. The `TextStore`, `EventService`, abstract `Account` and role subclasses, and Swing `Main` keep file I/O, rules, role behavior, and screens in separate classes. This demonstrates encapsulation, inheritance, abstraction, overriding, and polymorphism in code that follows the class tutorials.
+All persistent records live in the readable UTF-8 [`data/cevms.txt`](data/cevms.txt) file. The program saves it by replacing one snapshot after each successful change. Passwords are stored as salted PBKDF2 hashes.
+
+The five role areas are in separate source packages so each group member can own one:
+
+| Group role | Source package | Main classes |
+| --- | --- | --- |
+| Event Manager | `edu.apu.cevms.roles.manager` | `EventManager`, `EventManagerDashboard`, `EventManagerService` |
+| Event Organiser | `edu.apu.cevms.roles.organiser` | `EventOrganiser`, `EventOrganiserDashboard`, `EventOrganiserService` |
+| Participant | `edu.apu.cevms.roles.participant` | `Participant`, `ParticipantDashboard`, `ParticipantService` |
+| Venue Officer | `edu.apu.cevms.roles.venue` | `VenueOfficer`, `VenueOfficerDashboard`, `VenueOfficerService` |
+| Finance Officer | `edu.apu.cevms.roles.finance` | `FinanceOfficer`, `FinanceOfficerDashboard`, `FinanceOfficerService` |
+
+Shared code also has defined ownership. `auth/AuthenticationService` handles sign-in, account creation, and profiles. `TextStore` reads and writes the common `.txt` file, `SharedDataService` provides shared record access and validation, and `Record` is the common data type. `ui/RoleDashboard` provides shared Swing widgets only. `Main` starts the app and chooses the correct role dashboard. Each role service owns that role's business actions, while all five use the same records. `Account` and its five subclasses demonstrate abstraction, inheritance, overriding, and polymorphism.
 
 To run the workflow test:
 
 ```sh
-javac -d build/classes src/main/java/edu/apu/cevms/*.java src/test/java/edu/apu/cevms/*.java
+javac -d build/classes $(find src/main/java src/test/java -name '*.java')
 java -cp build/classes edu.apu.cevms.WorkflowTest
 ```
 
