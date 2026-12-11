@@ -4,14 +4,14 @@ Java Swing desktop application for the APU OODJ group assignment. This is a **Ne
 
 ## Run in Apache NetBeans
 
-In NetBeans, choose **File → Open Project** and select this folder (the folder containing `build.xml` and `nbproject`). It will show the familiar **Source Packages**, **Test Packages**, **Libraries**, and **Test Libraries** layout. Press **F6** to run the project. Java 17 or newer is required; no Maven or external libraries are needed. Alternatively, from this folder:
+In NetBeans, choose **File → Open Project** and select this folder (the folder containing `build.xml` and `nbproject`). It will show the familiar **Source Packages**, **Test Packages**, **Libraries**, and **Test Libraries** layout. Choose **Run → Run Project** (or **Fn–F6** on some Macs). Java 17 or newer is required; no Maven or external libraries are needed. Alternatively, from this folder:
 
 ```sh
 javac -d build/classes $(find src/main/java -name '*.java')
 java -cp build/classes app.Main
 ```
 
-Run from the project folder so `data/cevms.txt` is found. The file is created and updated automatically. Back it up before replacing or deleting it. The first account you create becomes Event Manager; its password must have at least eight characters. Sign in as that manager to create Organiser, Venue Officer, and Finance Officer accounts. Participants may create their own accounts on the sign-in screen.
+Run from the project folder so `data/cevms.txt` is found. The file is created and updated automatically. Back it up before replacing or deleting it. Every account created on the sign-in screen starts as **Participant** and needs a password of at least eight characters. Only an Event Manager can change an account to another role, including Event Manager, on **Accounts**. The provided project data includes a manager account for initial access.
 
 ## How the roles connect
 
@@ -24,6 +24,8 @@ Dates use `YYYY-MM-DDTHH:MM` in Malaysia local time, for example `2027-01-15T09:
 
 All persistent records live in the readable UTF-8 [`data/cevms.txt`](data/cevms.txt) file. The program saves it by replacing one snapshot after each successful change. Passwords are stored as salted PBKDF2 hashes.
 
+See [`ID_GUIDE.md`](ID_GUIDE.md) before changing any record ID. Other records may refer to it, so matching reference fields must change together.
+
 ## Code map
 
 Java package names cannot contain spaces. NetBeans shows these simple package names directly under **Source Packages**:
@@ -35,13 +37,13 @@ Java package names cannot contain spaces. NetBeans shows these simple package na
 | `shared` | `Account.java`, `Role.java` | Base account class, role names, and the factory that creates the correct role account. |
 | `shared` | `Record.java`, `TextStore.java` | A text record and the reader/writer for `data/cevms.txt`. |
 | `shared` | `SharedDataService.java` | Gives all role services the same records, signed-in account, validation helpers, and save operation. |
-| `ui` | `RoleDashboard.java` | Common Swing table, form, button, and message helpers for the five dashboards. |
+| `ui` | `RoleDashboard.java`, `Theme.java` | Shared Swing controls and APU colours for the five dashboards, with no external UI library. |
 | `eventmanager` | `EventManager.java`, `EventManagerDashboard.java`, `EventManagerService.java` | Manager identity/menu, pages, and rules for proposals, accounts, categories, policies, and cancellation. |
 | `eventorganiser` | `EventOrganiser.java`, `EventOrganiserDashboard.java`, `EventOrganiserService.java` | Organiser identity/menu, pages, and rules for proposals, venues, registration, attendance, and updates. |
 | `participant` | `Participant.java`, `ParticipantDashboard.java`, `ParticipantService.java` | Participant identity/menu, pages, and rules for registration, withdrawal, payment submission, and feedback. |
 | `venueofficer` | `VenueOfficer.java`, `VenueOfficerDashboard.java`, `VenueOfficerService.java` | Venue Officer identity/menu, pages, and rules for venues, requests, and booking overlap checks. |
 | `financeofficer` | `FinanceOfficer.java`, `FinanceOfficerDashboard.java`, `FinanceOfficerService.java` | Finance Officer identity/menu, pages, and rules for payment, refund, and fee changes. |
-| `tests` under **Test Packages** | `WorkflowTest.java` | Runs a complete five-role workflow with a temporary text file. |
+| `tests` under **Test Packages** | `WorkflowTest.java`, `UiLayoutTest.java` | Check the five-role workflow, text persistence, and text layout. |
 
 Each role package has the same three-part pattern: the account class says which role and menu sections it has; the dashboard displays pages and collects form input; the service checks business rules and saves changes. `Account` and its five subclasses demonstrate abstraction, inheritance, overriding, and polymorphism.
 
@@ -50,6 +52,7 @@ To run the workflow test:
 ```sh
 javac -d build/classes $(find src/main/java src/test/java -name '*.java')
 java -cp build/classes tests.WorkflowTest
+java -Djava.awt.headless=true -cp build/classes tests.UiLayoutTest
 ```
 
 The assignment report still needs your group members' names, IDs, intake code, individual contributions, screenshots from your own run, and GenAI declaration/prompt logs. The assignment labels AI usage as Yellow and requires your group to understand and substantially adapt AI-assisted output before submission.

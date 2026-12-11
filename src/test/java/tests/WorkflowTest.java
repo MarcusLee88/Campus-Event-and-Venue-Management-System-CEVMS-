@@ -20,18 +20,29 @@ public class WorkflowTest {
     private interface Checked { void run() throws Exception; }
     private static void fail(Checked step) { try { step.run(); throw new AssertionError("Expected action to be rejected"); } catch(IllegalArgumentException|IllegalStateException expected) { } catch(Exception e) { throw new RuntimeException(e); } }
     public static void main(String[] args) throws Exception {
-        Path dir=Files.createTempDirectory("cevms-test-"); Path file=dir.resolve("cevms.txt"); SharedDataService s=new SharedDataService(file);
+        Path dir=Files.createTempDirectory("cevms-test-"); Path file=dir.resolve("cevms.txt");
+        SharedDataService first=new SharedDataService(file);
         Path starter=dir.resolve("starter.txt"); Files.copy(Path.of("data","cevms.txt"),starter); SharedDataService sample=new SharedDataService(starter);
         if(sample.all("category").size()!=5 || sample.all("policy").size()!=1) throw new AssertionError("Starter text file did not load");
-        // First create the manager and all five role accounts.
-        new AuthenticationService(s).createUser("Manager","manager@apu.edu.my","manager123".toCharArray(),Role.EVENT_MANAGER);
+        // Every signup starts as Participant. A test-only data setup promotes the first manager.
+        Record manager=new AuthenticationService(first).signup("Manager","manager@apu.edu.my","manager123".toCharArray());
+        if(!manager.get("role").equals("PARTICIPANT")) throw new AssertionError("Signup must start as Participant");
+        TextStore seed=new TextStore(file);seed.find("user",manager.id()).set("role",Role.EVENT_MANAGER);seed.save();
+        SharedDataService s=new SharedDataService(file);
         new AuthenticationService(s).login("manager@apu.edu.my","manager123".toCharArray());
-        Record organiser=new AuthenticationService(s).createUser("Organiser","organiser@apu.edu.my","organiser123".toCharArray(),Role.EVENT_ORGANISER);
-        Record officer=new AuthenticationService(s).createUser("Venue","venue@apu.edu.my","venue12345".toCharArray(),Role.VENUE_OFFICER);
-        Record finance=new AuthenticationService(s).createUser("Finance","finance@apu.edu.my","finance123".toCharArray(),Role.FINANCE_OFFICER);
-        new AuthenticationService(s).createUser("Student","student@apu.edu.my","student123".toCharArray(),Role.PARTICIPANT);
-        new AuthenticationService(s).createUser("Student Two","student2@apu.edu.my","student234".toCharArray(),Role.PARTICIPANT);
-        new AuthenticationService(s).createUser("Student Three","student3@apu.edu.my","student345".toCharArray(),Role.PARTICIPANT);
+        Record organiser=new AuthenticationService(s).signup("Organiser","organiser@apu.edu.my","organiser123".toCharArray());
+        Record officer=new AuthenticationService(s).signup("Venue","venue@apu.edu.my","venue12345".toCharArray());
+        Record finance=new AuthenticationService(s).signup("Finance","finance@apu.edu.my","finance123".toCharArray());
+        new AuthenticationService(s).signup("Student","student@apu.edu.my","student123".toCharArray());
+        new AuthenticationService(s).signup("Student Two","student2@apu.edu.my","student234".toCharArray());
+        new AuthenticationService(s).signup("Student Three","student3@apu.edu.my","student345".toCharArray());
+        Record secondManager=new AuthenticationService(s).signup("Second Manager","manager2@apu.edu.my","manager234".toCharArray());
+        EventManagerService managerActions=new EventManagerService(s);
+        managerActions.account(organiser.id(),Role.EVENT_ORGANISER,true);
+        managerActions.account(officer.id(),Role.VENUE_OFFICER,true);
+        managerActions.account(finance.id(),Role.FINANCE_OFFICER,true);
+        managerActions.account(secondManager.id(),Role.EVENT_MANAGER,true);
+        if(!secondManager.get("role").equals("EVENT_MANAGER")) throw new AssertionError("Manager promotion failed");
         String cat=s.all("category").get(0).id(), policy=s.all("policy").get(0).id();
         // A venue request must be reviewed without overlapping another booking.
         s.logout();new AuthenticationService(s).login("venue@apu.edu.my","venue12345".toCharArray());new VenueOfficerService(s).venue("","Auditorium","100","Block A","Projector",true);String venue=s.all("venue").get(0).id();

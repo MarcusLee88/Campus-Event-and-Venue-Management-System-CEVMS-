@@ -3,8 +3,9 @@ package eventmanager;
 import shared.*;
 import shared.Record;
 import ui.RoleDashboard;
-import login.AuthenticationService;
 import javax.swing.*;
+import java.awt.Color;
+import java.awt.GridLayout;
 import java.util.*;
 
 /** Event Manager's own dashboard and actions. */
@@ -32,14 +33,33 @@ public final class EventManagerDashboard extends RoleDashboard {
         });
     }
     private void accounts(JPanel page) {
-        table(page,service.all("user"),"name","email","role","active");
-        action(page,"Create organiser / officer account",()->{
-            Map<String,String> f=form("New user","Name","Email","Password","Role (EVENT_ORGANISER/VENUE_OFFICER/FINANCE_OFFICER)");
-            if(f!=null) new AuthenticationService(service).createUser(f.get("Name"),f.get("Email"),f.get("Password").toCharArray(),Role.valueOf(f.get("Role (EVENT_ORGANISER/VENUE_OFFICER/FINANCE_OFFICER)").trim().toUpperCase()));
-        });
-        action(page,"Change role / active status",()->{
-            Map<String,String> f=form("Account","User ID","Role (EVENT_MANAGER/EVENT_ORGANISER/PARTICIPANT/VENUE_OFFICER/FINANCE_OFFICER)","Active (true/false)");
-            if(f!=null) actions.account(f.get("User ID"),Role.valueOf(f.get("Role (EVENT_MANAGER/EVENT_ORGANISER/PARTICIPANT/VENUE_OFFICER/FINANCE_OFFICER)").trim().toUpperCase()),Boolean.parseBoolean(f.get("Active (true/false)")));
+        note(page,"Every new account starts as Participant. Select a user row to assign any role, including Event Manager.");
+        JTable users=table(page,service.all("user"),"name","email","role","active");
+        action(page,"Change selected user's role",()->{
+            int row=users.getSelectedRow();
+            if(row<0) throw new IllegalArgumentException("Select a user in the table first");
+            String id=users.getValueAt(row,0).toString();
+            Record user=service.get("user",id);
+            JComboBox<Role> roles=new JComboBox<>(Role.values());
+            roles.setSelectedItem(Role.valueOf(user.get("role")));
+            roles.setFont(ui.Theme.font(14,false));
+            roles.setRenderer((list,value,index,selected,focus)->{
+                JLabel label=new JLabel(value==null?"":value.label());
+                label.setOpaque(true);
+                label.setFont(ui.Theme.font(14,false));
+                label.setBorder(BorderFactory.createEmptyBorder(6,10,6,10));
+                label.setBackground(selected?ui.Theme.PALE:Color.WHITE);
+                return label;
+            });
+            JCheckBox active=new JCheckBox("Account active",user.get("active").equals("true"));
+            JPanel form=new JPanel(new GridLayout(0,1,8,8));
+            form.add(new JLabel("User: "+user.get("name")+" ("+user.get("email")+")"));
+            form.add(new JLabel("Assign role"));
+            form.add(roles);
+            form.add(active);
+            if(JOptionPane.showConfirmDialog(window,form,"Manage account",
+                    JOptionPane.OK_CANCEL_OPTION,JOptionPane.PLAIN_MESSAGE)==JOptionPane.OK_OPTION)
+                actions.account(id,(Role)roles.getSelectedItem(),active.isSelected());
         });
     }
     private void categories(JPanel page) {

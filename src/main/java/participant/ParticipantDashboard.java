@@ -3,6 +3,7 @@ package participant;
 import shared.*;
 import shared.Record;
 import ui.RoleDashboard;
+import ui.Theme;
 import login.AuthenticationService;
 import javax.swing.*;
 import java.awt.*;
@@ -26,9 +27,16 @@ public final class ParticipantDashboard extends RoleDashboard {
         table(page,filter(service.all("event"),"status","open"),"title","start","capacity","fee","venue");
     }
     private void findEvents(JPanel page) {
-        JTextField date=new JTextField(10), category=new JTextField(25);
+        JTextField date=Theme.field(), category=Theme.field();
+        date.setPreferredSize(new Dimension(170,42));
+        category.setPreferredSize(new Dimension(270,42));
         JCheckBox available=new JCheckBox("Available places only");
+        available.setOpaque(false);
+        available.setFont(Theme.font(14,false));
         JPanel filters=new JPanel(new FlowLayout(FlowLayout.LEFT));
+        filters.setOpaque(false);
+        filters.setAlignmentX(Component.LEFT_ALIGNMENT);
+        filters.setMaximumSize(new Dimension(Integer.MAX_VALUE,100));
         filters.add(new JLabel("Date (YYYY-MM-DD)")); filters.add(date);
         filters.add(new JLabel("Category ID")); filters.add(category); filters.add(available);
         JButton search=button("Search"); filters.add(search); page.add(filters);

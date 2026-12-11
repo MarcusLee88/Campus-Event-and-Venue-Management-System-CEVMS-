@@ -36,10 +36,6 @@ public class SharedDataService {
         setCurrent(null);
     }
 
-    public boolean needsFirstManager() {
-        return all("user").isEmpty();
-    }
-
     public List<Record> all(String type) {
         return store.all(type);
     }

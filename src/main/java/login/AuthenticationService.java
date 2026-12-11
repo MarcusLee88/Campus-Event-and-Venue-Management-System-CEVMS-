@@ -32,23 +32,9 @@ public final class AuthenticationService extends SharedDataService {
         }
     }
 
-    // Only the first manager or an existing manager may create staff accounts.
-    public synchronized Record createUser(String name, String email, char[] password, Role role)
-            throws IOException {
-        if (!needsFirstManager()) {
-            role(Role.EVENT_MANAGER);
-        } else if (role != Role.EVENT_MANAGER) {
-            throw new IllegalStateException("First account must be an Event Manager");
-        }
-        return newUser(name, email, password, role);
-    }
-
-    // Participants may sign up on the login screen after the first manager exists.
+    // Every account created through the application begins as a Participant.
     public synchronized Record signup(String name, String email, char[] password)
             throws IOException {
-        if (needsFirstManager()) {
-            throw new IllegalStateException("Create the first Event Manager first");
-        }
         return newUser(name, email, password, Role.PARTICIPANT);
     }
 
