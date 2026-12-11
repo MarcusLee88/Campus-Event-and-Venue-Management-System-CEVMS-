@@ -76,7 +76,7 @@ public final class ParticipantDashboard extends RoleDashboard {
         });
     }
     private void profile(JPanel page) {
-        table(page,List.of(service.current().data()),"name","email","phone","role");
+        table(page,List.of(service.current().data()),"name","email","phone","role","roleId");
         action(page,"Edit profile",()->{
             Map<String,String> f=form("My profile","Name","Phone");
             if(f!=null) new AuthenticationService(service).profile(f.get("Name"),f.get("Phone"));

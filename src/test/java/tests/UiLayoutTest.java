@@ -22,7 +22,7 @@ public final class UiLayoutTest {
     private static final class TestData extends SharedDataService {
         TestData() throws Exception { super(Files.createTempFile("cevms-ui-", ".txt")); }
         void useRole(Role role) {
-            setCurrent(Account.from(new Record("user").set("name", "Test User")
+            setCurrent(Account.from(new Record("user", "US00").set("name", "Test User")
                     .set("role", role.name()).set("active", true)));
         }
     }
@@ -39,7 +39,7 @@ public final class UiLayoutTest {
         System.setProperty("java.awt.headless", "true");
         String longText = "A long event description must wrap across more than one line "
                 + "so participants can read all details without hidden or cut-off text.";
-        Record row = new Record("event").set("description", longText);
+        Record row = new Record("event", "EV00").set("description", longText);
         Page page = new Page(new SharedDataService(Files.createTempFile("cevms-ui-", ".txt")));
         JTable table = page.makeTable(new JPanel(), row);
         if (table.getRowHeight(0) <= 34) {

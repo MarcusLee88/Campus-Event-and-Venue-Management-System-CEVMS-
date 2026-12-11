@@ -10,6 +10,7 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 /** Reads and saves all CEVMS records in one UTF-8 .txt file. */
 public class TextStore {
@@ -64,7 +65,47 @@ public class TextStore {
         throw new IllegalArgumentException(type + " record not found: " + id);
     }
 
+    // IDs are unique within a record type, so policy SP01 and category SP01 can coexist.
+    public synchronized Record newRecord(String type) {
+        String prefix = switch (type) {
+            case "user" -> "US";
+            case "policy" -> "SP";
+            case "venue" -> "VE";
+            case "event" -> "EV";
+            case "request" -> "VR";
+            case "registration" -> "RG";
+            case "payment" -> "PY";
+            case "refund" -> "RF";
+            case "update" -> "UP";
+            case "feedback" -> "FB";
+            default -> throw new IllegalArgumentException("Unknown record type: " + type);
+        };
+        return new Record(type, nextId(type, prefix));
+    }
+
+    // Category prefixes use the first two letters: Academic AC, Sports SP, etc.
+    public synchronized Record newCategory(String name) {
+        String letters = name.replaceAll("[^A-Za-z]", "").toUpperCase(Locale.ROOT);
+        String prefix = (letters + "XX").substring(0, 2);
+        return new Record("category", nextId("category", prefix));
+    }
+
+    private String nextId(String type, String prefix) {
+        int highest = 0;
+        for (Record row : records) {
+            if (!row.type().equals(type) || !row.id().startsWith(prefix)) continue;
+            String suffix = row.id().substring(prefix.length());
+            if (suffix.matches("[0-9]+")) highest = Math.max(highest, Integer.parseInt(suffix));
+        }
+        return prefix + String.format(Locale.ROOT, "%02d", highest + 1);
+    }
+
     public synchronized void add(Record row) {
+        for (Record existing : records) {
+            if (existing.type().equals(row.type()) && existing.id().equals(row.id())) {
+                throw new IllegalArgumentException("Duplicate " + row.type() + " ID: " + row.id());
+            }
+        }
         records.add(row);
     }
 

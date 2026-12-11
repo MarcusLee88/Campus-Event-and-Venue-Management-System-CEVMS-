@@ -19,6 +19,9 @@ public final class EventManagerService extends SharedDataService {
         if (user.id().equals(current().id()) && (!active || newRole != Role.EVENT_MANAGER)) {
             throw new IllegalArgumentException("Cannot remove your own manager access");
         }
+        if (!user.get("role").equals(newRole.name())) {
+            user.set("roleId", nextRoleId(newRole));
+        }
         user.set("role", newRole).set("active", active);
         save();
     }
@@ -31,14 +34,14 @@ public final class EventManagerService extends SharedDataService {
                 throw new IllegalArgumentException("Category already exists");
             }
         }
-        store.add(new Record("category").set("name", name).set("active", true));
+        store.add(store.newCategory(name).set("name", name).set("active", true));
         save();
     }
 
     // A policy controls both event capacity and the withdrawal refund cutoff.
     public synchronized void policy(String name, String cap, String hours) throws IOException {
         role(Role.EVENT_MANAGER);
-        Record policy = new Record("policy").set("name", required(name, "Policy"))
+        Record policy = store.newRecord("policy").set("name", required(name, "Policy"))
                 .set("capacity", positive(cap, "Capacity"))
                 .set("refundHours", nonnegative(hours, "Refund hours"));
         store.add(policy);
@@ -85,7 +88,7 @@ public final class EventManagerService extends SharedDataService {
         for (Record registration : all("registration")) {
             if (registration.get("event").equals(id)
                     && registration.get("payment").equals("verified")) {
-                store.add(new Record("refund").set("registration", registration.id())
+                store.add(store.newRecord("refund").set("registration", registration.id())
                         .set("amount", event.get("fee")).set("status", "pending")
                         .set("reason", "Event cancelled"));
                 registration.set("payment", "refund_pending");

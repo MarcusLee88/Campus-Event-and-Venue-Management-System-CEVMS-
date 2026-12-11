@@ -22,12 +22,21 @@ public class WorkflowTest {
     public static void main(String[] args) throws Exception {
         Path dir=Files.createTempDirectory("cevms-test-"); Path file=dir.resolve("cevms.txt");
         SharedDataService first=new SharedDataService(file);
+        if(!first.all("policy").get(0).id().equals("SP01"))
+            throw new AssertionError("Standard policy should be SP01");
+        if(!first.all("category").get(0).id().equals("AC01")
+                || !first.all("category").get(1).id().equals("SP01"))
+            throw new AssertionError("Category IDs should follow their names");
         Path starter=dir.resolve("starter.txt"); Files.copy(Path.of("data","cevms.txt"),starter); SharedDataService sample=new SharedDataService(starter);
         if(sample.all("category").size()!=5 || sample.all("policy").size()!=1) throw new AssertionError("Starter text file did not load");
         // Every signup starts as Participant. A test-only data setup promotes the first manager.
         Record manager=new AuthenticationService(first).signup("Manager","manager@apu.edu.my","manager123".toCharArray());
         if(!manager.get("role").equals("PARTICIPANT")) throw new AssertionError("Signup must start as Participant");
-        TextStore seed=new TextStore(file);seed.find("user",manager.id()).set("role",Role.EVENT_MANAGER);seed.save();
+        if(!manager.id().equals("US01") || !manager.get("roleId").equals("PA01"))
+            throw new AssertionError("First account ID should be US01 and role ID PA01");
+        TextStore seed=new TextStore(file);
+        seed.find("user",manager.id()).set("role",Role.EVENT_MANAGER).set("roleId","EM01");
+        seed.save();
         SharedDataService s=new SharedDataService(file);
         new AuthenticationService(s).login("manager@apu.edu.my","manager123".toCharArray());
         Record organiser=new AuthenticationService(s).signup("Organiser","organiser@apu.edu.my","organiser123".toCharArray());
@@ -42,13 +51,21 @@ public class WorkflowTest {
         managerActions.account(officer.id(),Role.VENUE_OFFICER,true);
         managerActions.account(finance.id(),Role.FINANCE_OFFICER,true);
         managerActions.account(secondManager.id(),Role.EVENT_MANAGER,true);
-        if(!secondManager.get("role").equals("EVENT_MANAGER")) throw new AssertionError("Manager promotion failed");
+        if(!organiser.get("roleId").equals("EO01") || !officer.get("roleId").equals("VO01")
+                || !finance.get("roleId").equals("FO01"))
+            throw new AssertionError("Staff role IDs were not assigned");
+        if(!secondManager.get("role").equals("EVENT_MANAGER")
+                || !secondManager.get("roleId").equals("EM02"))
+            throw new AssertionError("Manager promotion failed");
         String cat=s.all("category").get(0).id(), policy=s.all("policy").get(0).id();
         // A venue request must be reviewed without overlapping another booking.
         s.logout();new AuthenticationService(s).login("venue@apu.edu.my","venue12345".toCharArray());new VenueOfficerService(s).venue("","Auditorium","100","Block A","Projector",true);String venue=s.all("venue").get(0).id();
+        if(!venue.equals("VE01")) throw new AssertionError("Venue ID should be VE01");
         LocalDateTime start=LocalDateTime.now().plusDays(10).withSecond(0).withNano(0);
         Map<String,String> data=new HashMap<>();data.put("title","Career Talk");data.put("description","Guest speakers");data.put("category",cat);data.put("policy",policy);data.put("start",start.toString());data.put("end",start.plusHours(2).toString());data.put("deadline",start.minusHours(1).toString());data.put("capacity","2");data.put("fee","15.00");
         s.logout();new AuthenticationService(s).login("organiser@apu.edu.my","organiser123".toCharArray());Record event=new EventOrganiserService(s).createEvent(data);new EventOrganiserService(s).submit(event.id());new EventOrganiserService(s).requestVenue(event.id(),venue);
+        if(!event.id().equals("EV01") || !s.all("request").get(0).id().equals("VR01"))
+            throw new AssertionError("Event/request IDs should be sequential");
         Record conflict=new EventOrganiserService(s).createEvent(data);new EventOrganiserService(s).submit(conflict.id());new EventOrganiserService(s).requestVenue(conflict.id(),venue);
         fail(()->new EventOrganiserService(s).registrationSwitch(event.id(),true));
         s.logout();new AuthenticationService(s).login("venue@apu.edu.my","venue12345".toCharArray());new VenueOfficerService(s).reviewVenue(s.all("request").get(0).id(),true,"");
@@ -57,16 +74,22 @@ public class WorkflowTest {
         s.logout();new AuthenticationService(s).login("organiser@apu.edu.my","organiser123".toCharArray());new EventOrganiserService(s).registrationSwitch(event.id(),true);
         // Registration, payment, refund, attendance, and feedback cross role boundaries.
         s.logout();new AuthenticationService(s).login("student@apu.edu.my","student123".toCharArray());Record registration=new ParticipantService(s).register(event.id());fail(()->new ParticipantService(s).register(event.id()));new ParticipantService(s).submitPayment(registration.id(),"15","BANK-001");
+        if(!registration.id().equals("RG01") || !s.all("payment").get(0).id().equals("PY01"))
+            throw new AssertionError("Registration/payment IDs should be sequential");
         s.logout();new AuthenticationService(s).login("student2@apu.edu.my","student234".toCharArray());Record second=new ParticipantService(s).register(event.id());
         s.logout();new AuthenticationService(s).login("student3@apu.edu.my","student345".toCharArray());fail(()->new ParticipantService(s).register(event.id()));
         s.logout();new AuthenticationService(s).login("finance@apu.edu.my","finance123".toCharArray());new FinanceOfficerService(s).reviewPayment(s.all("payment").get(0).id(),true,"");
         s.logout();new AuthenticationService(s).login("student@apu.edu.my","student123".toCharArray());new ParticipantService(s).withdraw(registration.id());
         if(s.all("refund").size()!=1) throw new AssertionError("Eligible refund missing");
+        if(!s.all("refund").get(0).id().equals("RF01")) throw new AssertionError("Refund ID should be RF01");
         s.logout();new AuthenticationService(s).login("student3@apu.edu.my","student345".toCharArray());new ParticipantService(s).register(event.id());
         s.logout();new AuthenticationService(s).login("finance@apu.edu.my","finance123".toCharArray());new FinanceOfficerService(s).processRefund(s.all("refund").get(0).id(),true,"Transferred");
         event.set("start",LocalDateTime.now().minusHours(2));
         s.logout();new AuthenticationService(s).login("organiser@apu.edu.my","organiser123".toCharArray());new EventOrganiserService(s).attendance(second.id(),true);
+        new EventOrganiserService(s).update(event.id(),"Event completed");
+        if(!s.all("update").get(0).id().equals("UP01")) throw new AssertionError("Update ID should be UP01");
         s.logout();new AuthenticationService(s).login("student2@apu.edu.my","student234".toCharArray());new ParticipantService(s).feedback(event.id(),"5","Excellent event");
+        if(!s.all("feedback").get(0).id().equals("FB01")) throw new AssertionError("Feedback ID should be FB01");
         SharedDataService reopened=new SharedDataService(file);if(!reopened.get("registration",registration.id()).get("payment").equals("refunded")||reopened.all("feedback").size()!=1) throw new AssertionError("Changes not persisted");
         System.out.println("Workflow and text persistence tests passed");
     }

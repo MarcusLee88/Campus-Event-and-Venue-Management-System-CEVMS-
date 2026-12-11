@@ -34,7 +34,7 @@ public final class EventManagerDashboard extends RoleDashboard {
     }
     private void accounts(JPanel page) {
         note(page,"Every new account starts as Participant. Select a user row to assign any role, including Event Manager.");
-        JTable users=table(page,service.all("user"),"name","email","role","active");
+        JTable users=table(page,service.all("user"),"name","email","role","roleId","active");
         action(page,"Change selected user's role",()->{
             int row=users.getSelectedRow();
             if(row<0) throw new IllegalArgumentException("Select a user in the table first");

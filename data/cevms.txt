@@ -1,13 +1,12 @@
 # CEVMS text data | type<TAB>id<TAB>field=value | UTF-8 URL-encoded values
-policy	8bd9be00-778b-4c50-83e3-dfe17915bf51	name=Standard	capacity=500	refundHours=48
-category	80de9c62-20ac-4b45-b1d1-2236de1b120c	name=Academic	active=true
-category	7258c51e-b17a-4393-9bea-4ea74df4282b	name=Sports	active=true
-category	fc4101e9-9443-47a4-aea0-e722649b8213	name=Culture	active=true
-category	0c3b8ae3-27a4-4a37-914d-8e26fa2e644c	name=Technology	active=true
-category	40d5e3c3-2e38-4d4e-94c6-a3540de758b0	name=Community	active=true
-user	bc7e6b8f-8f87-41e9-af71-5eed12243055	name=Event+Manager	email=eventmanager%40gmail.com	phone=	role=EVENT_MANAGER	active=true	salt=veIb0extmTvBJfPhTsLkYQ%3D%3D	hash=brotfO4sPk%2BKbRqsyxw%2BlUn%2FMfxPQ2oXAUAbLm80IvA%3D
-user	2b406892-44b8-439a-b23d-b387d33e3255	name=Event+Manager	email=eventmanager%40gmai.com	phone=	role=EVENT_MANAGER	active=true	salt=YkgEHIZu4QmA3jI0VSsZUQ%3D%3D	hash=X9eLfrYRs3cRyZAOwWoLwY93bKGibxBDuYfR56ciOIQ%3D
-user	4febb2ba-a1b8-456e-9903-f59e808e2481	name=Event+Organiser	email=eventorganiser%40gmai.com	phone=	role=EVENT_ORGANISER	active=true	salt=jNLzrY1WsZgL5Uohht6MUA%3D%3D	hash=LGG6Fuc2XRuHpeZnAXuByMGC7a%2BcgV1cb%2FZNjzoYPVw%3D
-user	3cb03390-6c16-4fc8-91fc-b894f21a9431	name=Finance+Officer	email=finacneofficer%40gmai.com	phone=	role=FINANCE_OFFICER	active=true	salt=1ExiiPnECgqaONH7sHFalg%3D%3D	hash=HshO1FbGh9HJYDVfZbvKWUrkZ%2FfVL4foVev91mVCp%2BM%3D
-user	c13d8957-898e-4a91-a7fd-f309e993afd8	name=Participant	email=participant%40gmai.com	phone=	role=PARTICIPANT	active=true	salt=o%2BQ6i74RUfIfFlsJ%2FX%2FyHw%3D%3D	hash=FMqKCw9m1wSfIQVigb0PSMV6ZwzIEIjUFkVQGDsUzs8%3D
-user	257a577e-f8b6-49f2-967c-ac1462f31319	name=Venue+Officer	email=venueofficer%40gmai.com	phone=	role=VENUE_OFFICER	active=true	salt=%2BEmNPsxSjZ8PizqPUCKIFQ%3D%3D	hash=vz34rhH6Durv9pFqbhOBKVxRbh%2B0spvvDAtCJty6OEY%3D
+policy	SP01	name=Standard	capacity=500	refundHours=48
+category	AC01	name=Academic	active=true
+category	SP01	name=Sports	active=true
+category	CU01	name=Culture	active=true
+category	TE01	name=Technology	active=true
+category	CO01	name=Community	active=true
+user	US01	name=Event+Manager	email=eventmanager%40gmail.com	phone=	role=EVENT_MANAGER	active=true	salt=YkgEHIZu4QmA3jI0VSsZUQ%3D%3D	hash=X9eLfrYRs3cRyZAOwWoLwY93bKGibxBDuYfR56ciOIQ%3D	roleId=EM01
+user	US02	name=Event+Organiser	email=eventorganiser%40gmail.com	phone=	role=EVENT_ORGANISER	active=true	salt=jNLzrY1WsZgL5Uohht6MUA%3D%3D	hash=LGG6Fuc2XRuHpeZnAXuByMGC7a%2BcgV1cb%2FZNjzoYPVw%3D	roleId=EO01
+user	US03	name=Finance+Officer	email=finacneofficer%40gmail.com	phone=	role=FINANCE_OFFICER	active=true	salt=1ExiiPnECgqaONH7sHFalg%3D%3D	hash=HshO1FbGh9HJYDVfZbvKWUrkZ%2FfVL4foVev91mVCp%2BM%3D	roleId=FO01
+user	US04	name=Participant	email=participant%40gmail.com	phone=	role=PARTICIPANT	active=true	salt=o%2BQ6i74RUfIfFlsJ%2FX%2FyHw%3D%3D	hash=FMqKCw9m1wSfIQVigb0PSMV6ZwzIEIjUFkVQGDsUzs8%3D	roleId=PA01
+user	US05	name=Venue+Officer	email=venueofficer%40gmail.com	phone=	role=VENUE_OFFICER	active=true	salt=%2BEmNPsxSjZ8PizqPUCKIFQ%3D%3D	hash=vz34rhH6Durv9pFqbhOBKVxRbh%2B0spvvDAtCJty6OEY%3D	roleId=VO01

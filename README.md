@@ -24,6 +24,8 @@ Dates use `YYYY-MM-DDTHH:MM` in Malaysia local time, for example `2027-01-15T09:
 
 All persistent records live in the readable UTF-8 [`data/cevms.txt`](data/cevms.txt) file. The program saves it by replacing one snapshot after each successful change. Passwords are stored as salted PBKDF2 hashes.
 
+Account record IDs use `US01`, `US02`, and so on. Each account also has a `roleId` such as `EM01` or `PA01`; changing a role changes its role ID while the `US` account ID stays the same. Policy and category IDs can share a code such as `SP01` because the text store looks up both the record type and ID. New records receive the next number for their type.
+
 ## Code map
 
 Java package names cannot contain spaces. NetBeans shows these simple package names directly under **Source Packages**:

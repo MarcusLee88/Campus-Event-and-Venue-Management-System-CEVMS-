@@ -54,8 +54,9 @@ public final class AuthenticationService extends SharedDataService {
         byte[] saltBytes = new byte[16];
         new SecureRandom().nextBytes(saltBytes);
         String salt = Base64.getEncoder().encodeToString(saltBytes);
-        Record user = new Record("user").set("name", name).set("email", email)
+        Record user = store.newRecord("user").set("name", name).set("email", email)
                 .set("phone", "").set("role", role.name()).set("active", true)
+                .set("roleId", nextRoleId(role))
                 .set("salt", salt).set("hash", hash(password, salt));
         store.add(user);
         save();

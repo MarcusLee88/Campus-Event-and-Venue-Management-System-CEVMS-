@@ -31,7 +31,7 @@ public final class ParticipantService extends SharedDataService {
         if (activeRegistrations(eventId) >= event.number("capacity")) {
             throw new IllegalStateException("Event full");
         }
-        Record registration = new Record("registration")
+        Record registration = store.newRecord("registration")
                 .set("event", eventId).set("participant", current().id())
                 .set("status", "registered")
                 .set("payment", event.amount("fee") > 0 ? "pending" : "not_required")
@@ -58,7 +58,7 @@ public final class ParticipantService extends SharedDataService {
         int hours = get("policy", event.get("policy")).number("refundHours");
         boolean beforeCutoff = LocalDateTime.now().isBefore(date(event.get("start")).minusHours(hours));
         if (registration.get("payment").equals("verified") && beforeCutoff) {
-            store.add(new Record("refund").set("registration", id)
+            store.add(store.newRecord("refund").set("registration", id)
                     .set("amount", event.get("fee")).set("status", "pending").set("reason", ""));
             registration.set("payment", "refund_pending");
         }
@@ -78,7 +78,7 @@ public final class ParticipantService extends SharedDataService {
         if (submittedAmount != event(registration.get("event")).amount("fee")) {
             throw new IllegalArgumentException("Amount must match event fee");
         }
-        store.add(new Record("payment").set("registration", registrationId)
+        store.add(store.newRecord("payment").set("registration", registrationId)
                 .set("participant", current().id()).set("amount", submittedAmount)
                 .set("reference", required(reference, "Reference"))
                 .set("status", "pending").set("reason", ""));
@@ -107,7 +107,7 @@ public final class ParticipantService extends SharedDataService {
                 throw new IllegalStateException("Feedback already submitted");
             }
         }
-        store.add(new Record("feedback").set("event", eventId)
+        store.add(store.newRecord("feedback").set("event", eventId)
                 .set("participant", current().id()).set("rating", score)
                 .set("comment", required(comment, "Comment")));
         save();

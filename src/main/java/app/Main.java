@@ -134,7 +134,9 @@ public final class Main {
         title.setFont(Theme.font(20, true));
         title.setForeground(Color.WHITE);
         titles.add(title);
-        JLabel role = new JLabel(service.current().name() + "  ·  " + service.current().role().label());
+        JLabel role = new JLabel(service.current().name() + "  ·  "
+                + service.current().role().label() + "  ·  Account " + service.current().id()
+                + "  ·  Role " + service.current().data().get("roleId"));
         role.setFont(Theme.font(14, false));
         role.setForeground(new Color(222, 231, 244));
         titles.add(role);

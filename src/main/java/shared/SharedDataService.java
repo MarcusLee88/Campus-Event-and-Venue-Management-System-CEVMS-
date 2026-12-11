@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Locale;
 
 /** Shared records, session state, and validation used by the five role services. */
 public class SharedDataService {
@@ -47,12 +48,12 @@ public class SharedDataService {
     // Starter records are written only when that record type is empty.
     private void seed() throws IOException {
         if (all("policy").isEmpty()) {
-            store.add(new Record("policy").set("name", "Standard")
+            store.add(store.newRecord("policy").set("name", "Standard")
                     .set("capacity", 500).set("refundHours", 48));
         }
         if (all("category").isEmpty()) {
             for (String name : new String[]{"Academic", "Sports", "Culture", "Technology", "Community"}) {
-                store.add(new Record("category").set("name", name).set("active", true));
+                store.add(store.newCategory(name).set("name", name).set("active", true));
             }
         }
         store.save();
@@ -131,6 +132,21 @@ public class SharedDataService {
 
     protected void save() throws IOException {
         store.save();
+    }
+
+    // Each user has a stable US ID and a separate code for their current role.
+    protected String nextRoleId(Role role) {
+        int highest = 0;
+        String prefix = role.prefix();
+        for (Record user : all("user")) {
+            String roleId = user.get("roleId");
+            if (!roleId.startsWith(prefix)) continue;
+            String suffix = roleId.substring(prefix.length());
+            if (suffix.matches("[0-9]+")) {
+                highest = Math.max(highest, Integer.parseInt(suffix));
+            }
+        }
+        return prefix + String.format(Locale.ROOT, "%02d", highest + 1);
     }
 
     // Only active registrations use an event's places.

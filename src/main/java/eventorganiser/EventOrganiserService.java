@@ -31,7 +31,7 @@ public final class EventOrganiserService extends SharedDataService {
         if (capacity > policy.number("capacity")) {
             throw new IllegalArgumentException("Capacity exceeds policy limit");
         }
-        Record event = new Record("event")
+        Record event = store.newRecord("event")
                 .set("organiser", current().id()).set("title", title)
                 .set("description", fields.getOrDefault("description", ""))
                 .set("category", fields.get("category")).set("policy", fields.get("policy"))
@@ -105,7 +105,7 @@ public final class EventOrganiserService extends SharedDataService {
             }
         }
         // A request does not reserve the venue until the Venue Officer approves it.
-        store.add(new Record("request").set("event", eventId)
+        store.add(store.newRecord("request").set("event", eventId)
                 .set("venue", venueId).set("organiser", current().id())
                 .set("status", "pending").set("reason", ""));
         save();
@@ -153,7 +153,7 @@ public final class EventOrganiserService extends SharedDataService {
     public synchronized void update(String eventId, String message) throws IOException {
         Record event = event(eventId);
         owner(event);
-        store.add(new Record("update").set("event", eventId)
+        store.add(store.newRecord("update").set("event", eventId)
                 .set("message", required(message, "Message"))
                 .set("date", LocalDateTime.now()));
         save();

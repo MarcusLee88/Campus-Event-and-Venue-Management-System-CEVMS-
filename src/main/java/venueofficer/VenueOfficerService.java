@@ -16,7 +16,7 @@ public final class VenueOfficerService extends SharedDataService {
     public synchronized void venue(String id, String name, String capacity,
             String location, String facilities, boolean active) throws IOException {
         role(Role.VENUE_OFFICER);
-        Record venue = id.isBlank() ? new Record("venue") : get("venue", id);
+        Record venue = id.isBlank() ? store.newRecord("venue") : get("venue", id);
         int places = positive(capacity, "Capacity");
         for (Record event : all("event")) {
             boolean bookedHere = event.get("venue").equals(venue.id());

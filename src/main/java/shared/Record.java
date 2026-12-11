@@ -2,7 +2,6 @@ package shared;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
-import java.util.UUID;
 
 /** One record in the human-readable text store. */
 public class Record {
@@ -11,7 +10,6 @@ public class Record {
     // Field order stays stable when TextStore rewrites the file.
     private final Map<String,String> values = new LinkedHashMap<>();
 
-    public Record(String type) { this(type, UUID.randomUUID().toString()); }
     public Record(String type, String id) { this.type=type; this.id=id; }
     public String type() { return type; }
     public String id() { return id; }
