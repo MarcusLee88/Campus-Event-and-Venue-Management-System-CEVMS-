@@ -4,7 +4,6 @@ import shared.Record;
 import shared.SharedDataService;
 import ui.RoleDashboard;
 import ui.Theme;
-import login.AuthenticationService;
 import javax.swing.*;
 import java.awt.*;
 import java.util.*;
@@ -32,7 +31,6 @@ public final class ParticipantDashboard extends RoleDashboard {
             case "Find Events": findEvents(page); break;
             case "My Registrations": registrations(page); break;
             case "History & Feedback": history(page); break;
-            case "Profile": profile(page); break;
             default: break;
         }
     }
@@ -88,13 +86,6 @@ public final class ParticipantDashboard extends RoleDashboard {
         action(page,"Rate attended event",()->{
             Map<String,String> f=form("Feedback","Event ID","Rating (1-5)","Comment");
             if(f!=null) actions.feedback(f.get("Event ID"),f.get("Rating (1-5)"),f.get("Comment"));
-        });
-    }
-    private void profile(JPanel page) {
-        table(page,List.of(service.current().data()),"name","email","phone","role","roleId");
-        action(page,"Edit profile",()->{
-            Map<String,String> f=form("My profile","Name","Phone");
-            if(f!=null) new AuthenticationService(service).profile(f.get("Name"),f.get("Phone"));
         });
     }
 }

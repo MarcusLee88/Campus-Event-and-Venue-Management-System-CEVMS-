@@ -45,13 +45,10 @@ public final class AuthenticationService extends SharedDataService {
             }
         }
 
-        byte[] saltBytes = new byte[16];
-        new SecureRandom().nextBytes(saltBytes);
-        String salt = Base64.getEncoder().encodeToString(saltBytes);
         Record user = store.newRecord("user").set("name", name).set("email", email)
                 .set("phone", "").set("role", Role.PARTICIPANT.name()).set("active", true)
-                .set("roleId", nextRoleId(Role.PARTICIPANT))
-                .set("salt", salt).set("hash", hash(password, salt));
+                .set("roleId", nextRoleId(Role.PARTICIPANT));
+        setPassword(user, password);
         store.add(user);
         save();
         Arrays.fill(password, '\0');
@@ -73,11 +70,68 @@ public final class AuthenticationService extends SharedDataService {
         throw new IllegalArgumentException("Invalid email, password, or inactive account");
     }
 
-    public void profile(String name, String phone) throws IOException {
+    public void changeName(String name) throws IOException {
+        saveProfileField("name", required(name, "Name"));
+    }
+
+    public void changePhone(String phone) throws IOException {
+        saveProfileField("phone", phone.trim());
+    }
+
+    private void saveProfileField(String field, String value) throws IOException {
+        Record user = signedInUser();
+        String oldValue = user.get(field);
+        user.set(field, value);
+        try {
+            save();
+        } catch (IOException e) {
+            user.set(field, oldValue);
+            throw e;
+        }
+    }
+
+    public void changePassword(char[] currentPassword, char[] newPassword, char[] confirmation)
+            throws IOException {
+        try {
+            Record user = signedInUser();
+            String oldSalt = user.get("salt");
+            String oldHash = user.get("hash");
+            if (!oldHash.equals(hash(currentPassword, oldSalt))) {
+                throw new IllegalArgumentException("Current password is incorrect");
+            }
+            if (newPassword.length < 8) {
+                throw new IllegalArgumentException("Password needs at least 8 characters");
+            }
+            if (!Arrays.equals(newPassword, confirmation)) {
+                throw new IllegalArgumentException("New passwords do not match");
+            }
+
+            setPassword(user, newPassword);
+            try {
+                save();
+            } catch (IOException e) {
+                user.set("salt", oldSalt).set("hash", oldHash);
+                throw e;
+            }
+        } finally {
+            Arrays.fill(currentPassword, '\0');
+            Arrays.fill(newPassword, '\0');
+            Arrays.fill(confirmation, '\0');
+        }
+    }
+
+    private Record signedInUser() {
         if (current() == null) {
             throw new IllegalStateException("Sign in first");
         }
-        current().data().set("name", required(name, "Name")).set("phone", phone.trim());
-        save();
+        return current().data();
+    }
+
+    private void setPassword(Record user, char[] password) {
+        byte[] saltBytes = new byte[16];
+        new SecureRandom().nextBytes(saltBytes);
+        String salt = Base64.getEncoder().encodeToString(saltBytes);
+        String passwordHash = hash(password, salt);
+        user.set("salt", salt).set("hash", passwordHash);
     }
 }

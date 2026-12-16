@@ -8,5 +8,5 @@ import shared.Role;
 public final class EventOrganiser extends Account {
     public EventOrganiser(Record data) { super(data); }
     @Override public Role role() { return Role.EVENT_ORGANISER; }
-    @Override public String[] sections() { return new String[]{"Overview","My Events","Venue Requests","Registrations","Updates & Feedback"}; }
+    @Override public String[] sections() { return new String[]{"Overview","My Events","Venue Requests","Registrations","Updates & Feedback","Profile"}; }
 }

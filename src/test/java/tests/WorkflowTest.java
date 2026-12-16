@@ -28,7 +28,13 @@ public class WorkflowTest {
                 || !first.all("category").get(1).id().equals("SP01"))
             throw new AssertionError("Category IDs should follow their names");
         Path starter=dir.resolve("starter.txt"); Files.copy(Path.of("data","cevms.txt"),starter); SharedDataService sample=new SharedDataService(starter);
-        if(sample.all("category").size()!=5 || sample.all("policy").size()!=1) throw new AssertionError("Starter text file did not load");
+        for (String type : List.of("category", "policy")) {
+            for (Record expected : first.all(type)) {
+                if (!sample.get(type, expected.id()).fields().equals(expected.fields())) {
+                    throw new AssertionError("Unexpected starter " + type + " " + expected.id());
+                }
+            }
+        }
         // Every signup starts as Participant. A test-only data setup promotes the first manager.
         Record manager=new AuthenticationService(first).signup("Manager","manager@apu.edu.my","manager123".toCharArray());
         if(!manager.get("role").equals("PARTICIPANT")) throw new AssertionError("Signup must start as Participant");
@@ -91,6 +97,69 @@ public class WorkflowTest {
         s.logout();new AuthenticationService(s).login("student2@apu.edu.my","student234".toCharArray());new ParticipantService(s).feedback(event.id(),"5","Excellent event");
         if(!s.all("feedback").get(0).id().equals("FB01")) throw new AssertionError("Feedback ID should be FB01");
         SharedDataService reopened=new SharedDataService(file);if(!reopened.get("registration",registration.id()).get("payment").equals("refunded")||reopened.all("feedback").size()!=1) throw new AssertionError("Changes not persisted");
+        List<String> savedLines = Files.readAllLines(file);
+        int registrationHeading = savedLines.indexOf("# Registrations");
+        if (registrationHeading < 0) throw new AssertionError("Registrations heading missing");
+        int lineNumber = registrationHeading + 1;
+        for (Record row : reopened.all("registration")) {
+            String prefix = "registration\t" + row.id() + "\t";
+            if (!savedLines.get(lineNumber).startsWith(prefix)) {
+                throw new AssertionError("Registration " + row.id() + " is outside its group");
+            }
+            lineNumber++;
+        }
+        checkParticipantProfile(file);
+        checkStaffProfile(file, "manager@apu.edu.my", "manager123", Role.EVENT_MANAGER);
+        checkStaffProfile(file, "organiser@apu.edu.my", "organiser123", Role.EVENT_ORGANISER);
+        checkStaffProfile(file, "venue@apu.edu.my", "venue12345", Role.VENUE_OFFICER);
+        checkStaffProfile(file, "finance@apu.edu.my", "finance123", Role.FINANCE_OFFICER);
         System.out.println("Workflow and text persistence tests passed");
+    }
+
+    private static void checkParticipantProfile(Path file) throws Exception {
+        SharedDataService data = new SharedDataService(file);
+        AuthenticationService auth = new AuthenticationService(data);
+        fail(() -> auth.changePhone("0123456789"));
+        fail(() -> auth.changeName("Another Name"));
+        Account student = auth.login("student@apu.edu.my", "student123".toCharArray());
+        fail(() -> auth.changeName("   "));
+        auth.changeName("  Updated Student  ");
+        auth.changePhone(" 0123456789 ");
+        fail(() -> auth.changePassword("wrong123".toCharArray(),
+                "newstudent123".toCharArray(), "newstudent123".toCharArray()));
+        fail(() -> auth.changePassword("student123".toCharArray(),
+                "short".toCharArray(), "short".toCharArray()));
+        fail(() -> auth.changePassword("student123".toCharArray(),
+                "newstudent123".toCharArray(), "different123".toCharArray()));
+        auth.changePassword("student123".toCharArray(),
+                "newstudent123".toCharArray(), "newstudent123".toCharArray());
+
+        SharedDataService reopened = new SharedDataService(file);
+        AuthenticationService savedAuth = new AuthenticationService(reopened);
+        fail(() -> savedAuth.login("student@apu.edu.my", "student123".toCharArray()));
+        Account savedStudent = savedAuth.login("student@apu.edu.my", "newstudent123".toCharArray());
+        if (!savedStudent.id().equals(student.id()) || !savedStudent.name().equals("Updated Student")
+                || !savedStudent.data().get("phone").equals("0123456789")) {
+            throw new AssertionError("Participant profile changes did not persist correctly");
+        }
+    }
+
+    private static void checkStaffProfile(Path file, String email, String password, Role role)
+            throws Exception {
+        AuthenticationService auth = new AuthenticationService(new SharedDataService(file));
+        Account user = auth.login(email, password.toCharArray());
+        String newName = "Updated " + user.name();
+        auth.changeName(newName);
+        auth.changePhone("0123456789");
+        auth.changePassword(password.toCharArray(), "newPass123".toCharArray(), "newPass123".toCharArray());
+
+        AuthenticationService savedAuth = new AuthenticationService(new SharedDataService(file));
+        fail(() -> savedAuth.login(email, password.toCharArray()));
+        Account savedUser = savedAuth.login(email, "newPass123".toCharArray());
+        if (!savedUser.id().equals(user.id()) || savedUser.role() != role
+                || !savedUser.name().equals(newName)
+                || !savedUser.data().get("phone").equals("0123456789")) {
+            throw new AssertionError("Profile changes did not persist for " + role.label());
+        }
     }
 }

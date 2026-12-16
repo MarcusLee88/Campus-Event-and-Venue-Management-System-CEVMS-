@@ -1,15 +1,77 @@
 # CEVMS text data | type<TAB>id<TAB>field=value | UTF-8 URL-encoded values
-policy	SP01	name=Standard	capacity=500	refundHours=48
+
+# Users
+user	US01	name=Event+Manager	email=eventmanager%40gmail.com	phone=	role=EVENT_MANAGER	active=true	salt=YkgEHIZu4QmA3jI0VSsZUQ%3D%3D	hash=X9eLfrYRs3cRyZAOwWoLwY93bKGibxBDuYfR56ciOIQ%3D	roleId=EM01
+user	US02	name=Event+Organiser	email=eventorganiser%40gmail.com	phone=6969696969	role=EVENT_ORGANISER	active=true	salt=jNLzrY1WsZgL5Uohht6MUA%3D%3D	hash=LGG6Fuc2XRuHpeZnAXuByMGC7a%2BcgV1cb%2FZNjzoYPVw%3D	roleId=EO01
+user	US03	name=Finance+Officer	email=finacneofficer%40gmail.com	phone=12345543	role=FINANCE_OFFICER	active=true	salt=1ExiiPnECgqaONH7sHFalg%3D%3D	hash=HshO1FbGh9HJYDVfZbvKWUrkZ%2FfVL4foVev91mVCp%2BM%3D	roleId=FO01
+user	US04	name=Beh+Kai+Xian	email=participant%40gmail.com	phone=0189999999	role=PARTICIPANT	active=true	salt=%2FCi32M097L7N%2FLN6CDs75A%3D%3D	hash=yGIzEZH06TIup925yy2yIe8YyTUw4nQkUkKuKTooh60%3D	roleId=PA01
+user	US05	name=Venue+Officer	email=venueofficer%40gmail.com	phone=0109788654	role=VENUE_OFFICER	active=true	salt=%2BEmNPsxSjZ8PizqPUCKIFQ%3D%3D	hash=vz34rhH6Durv9pFqbhOBKVxRbh%2B0spvvDAtCJty6OEY%3D	roleId=VO01
+
+# Categories
 category	AC01	name=Academic	active=true
 category	SP01	name=Sports	active=true
 category	CU01	name=Culture	active=true
 category	TE01	name=Technology	active=true
 category	CO01	name=Community	active=true
-user	US01	name=Event+Manager	email=eventmanager%40gmail.com	phone=	role=EVENT_MANAGER	active=true	salt=YkgEHIZu4QmA3jI0VSsZUQ%3D%3D	hash=X9eLfrYRs3cRyZAOwWoLwY93bKGibxBDuYfR56ciOIQ%3D	roleId=EM01
-user	US02	name=Event+Organiser	email=eventorganiser%40gmail.com	phone=	role=EVENT_ORGANISER	active=true	salt=jNLzrY1WsZgL5Uohht6MUA%3D%3D	hash=LGG6Fuc2XRuHpeZnAXuByMGC7a%2BcgV1cb%2FZNjzoYPVw%3D	roleId=EO01
-user	US03	name=Finance+Officer	email=finacneofficer%40gmail.com	phone=	role=FINANCE_OFFICER	active=true	salt=1ExiiPnECgqaONH7sHFalg%3D%3D	hash=HshO1FbGh9HJYDVfZbvKWUrkZ%2FfVL4foVev91mVCp%2BM%3D	roleId=FO01
-user	US04	name=Participant	email=participant%40gmail.com	phone=	role=PARTICIPANT	active=true	salt=o%2BQ6i74RUfIfFlsJ%2FX%2FyHw%3D%3D	hash=FMqKCw9m1wSfIQVigb0PSMV6ZwzIEIjUFkVQGDsUzs8%3D	roleId=PA01
-user	US05	name=Venue+Officer	email=venueofficer%40gmail.com	phone=	role=VENUE_OFFICER	active=true	salt=%2BEmNPsxSjZ8PizqPUCKIFQ%3D%3D	hash=vz34rhH6Durv9pFqbhOBKVxRbh%2B0spvvDAtCJty6OEY%3D	roleId=VO01
 category	PO01	name=Porn	active=true
+category	CA01	name=Career+Development	active=true
+
+# Policies
+policy	SP01	name=Standard	capacity=500	refundHours=48
 policy	SP02	name=Porn+Education	capacity=50	refundHours=24
+policy	SP03	name=Workshop+-+24+Hour+Refund+Cutoff	capacity=40	refundHours=24
+
+# Venues
+venue	VE01	name=Innovation+Lab	capacity=40	location=Block+A%2C+Level+2	facilities=Computers%2C+projector+and+Wi-Fi	active=true
+venue	VE02	name=Student+Commons	capacity=120	location=Block+B%2C+Ground+Floor	facilities=Stage%2C+microphones+and+movable+seating	active=true
+venue	VE03	name=Seminar+Room+3	capacity=30	location=Block+C%2C+Level+1	facilities=Whiteboard+and+display	active=true
+venue	VE04	name=Media+Studio	capacity=20	location=Block+C%2C+Level+2	facilities=Cameras+and+recording+equipment	active=false
+
+# Events
 event	EV01	organiser=US02	status=submitted	remarks=	venue=	title=Test+1	description=testing	category=PO01	policy=SP02	start=2026-12-25T12%3A30	end=2026-12-30T14%3A30	deadline=2026-12-24T12%3A00	capacity=50	fee=25.0
+event	EV02	organiser=US02	status=draft	remarks=	venue=	title=Portfolio+Clinic	description=Bring+a+draft+portfolio+for+peer+review.	category=CA01	policy=SP03	start=2027-02-18T14%3A00	end=2027-02-18T16%3A00	deadline=2027-02-16T17%3A00	capacity=24	fee=0.0
+event	EV03	organiser=US02	status=submitted	remarks=	venue=	title=Campus+Robotics+Showcase	description=Student+teams+demonstrate+their+robotics+projects.	category=TE01	policy=SP01	start=2027-01-26T10%3A00	end=2027-01-26T13%3A00	deadline=2027-01-24T17%3A00	capacity=32	fee=0.0
+event	EV04	organiser=US02	status=approved	remarks=Approved+for+registration+once+the+organiser+is+ready.	venue=VE03	title=Public+Speaking+Lab	description=Practise+short+talks+in+a+supportive+group.	category=AC01	policy=SP03	start=2027-02-03T10%3A00	end=2027-02-03T12%3A00	deadline=2027-02-01T17%3A00	capacity=20	fee=5.0
+event	EV05	organiser=US02	status=open	remarks=	venue=VE02	title=Campus+Volunteer+Meetup	description=Meet+campus+societies+and+sign+up+for+volunteer+projects.	category=CO01	policy=SP01	start=2027-02-09T14%3A00	end=2027-02-09T16%3A00	deadline=2027-02-07T17%3A00	capacity=60	fee=0.0
+event	EV06	organiser=US02	status=open	remarks=	venue=VE01	title=Web+Design+Workshop	description=Build+a+responsive+webpage+in+a+guided+lab.	category=TE01	policy=SP03	start=2027-02-11T10%3A00	end=2027-02-11T13%3A00	deadline=2027-02-09T17%3A00	capacity=30	fee=15.0
+event	EV07	organiser=US02	status=closed	remarks=	venue=VE02	title=Campus+Culture+Night	description=Student+society+performances+and+cultural+exhibits.	category=CU01	policy=SP01	start=2027-02-16T17%3A00	end=2027-02-16T20%3A00	deadline=2027-02-14T17%3A00	capacity=90	fee=20.0
+event	EV08	organiser=US02	status=closed	remarks=	venue=VE03	title=Study+Skills+Session	description=A+group+session+on+planning+revision+and+taking+notes.	category=AC01	policy=SP01	start=2026-12-09T10%3A00	end=2026-12-09T12%3A00	deadline=2026-12-08T17%3A00	capacity=25	fee=0.0
+event	EV09	organiser=US02	status=closed	remarks=	venue=VE01	title=Student+Tech+Talk	description=Student+speakers+share+projects+and+lessons+learned.	category=TE01	policy=SP01	start=2026-12-10T14%3A00	end=2026-12-10T16%3A00	deadline=2026-12-09T17%3A00	capacity=35	fee=0.0
+event	EV10	organiser=US02	status=cancelled	remarks=Cancelled+because+the+facilitator+is+unavailable.	venue=	title=Photography+Walk	description=A+guided+campus+photography+session.	category=CU01	policy=SP01	start=2027-01-20T14%3A00	end=2027-01-20T16%3A00	deadline=2027-01-18T17%3A00	capacity=20	fee=10.0
+event	EV11	organiser=US02	status=rejected	remarks=Choose+a+larger+venue+before+resubmitting.	venue=	title=Interclub+Networking+Forum	description=Meet+committee+members+from+other+campus+clubs.	category=CO01	policy=SP01	start=2027-02-25T14%3A00	end=2027-02-25T16%3A00	deadline=2027-02-23T17%3A00	capacity=65	fee=0.0
+event	EV12	organiser=US02	status=open	remarks=	venue=VE01	title=CV+Writing+Workshop	description=Prepare+a+CV+and+get+feedback+on+a+draft.	category=CA01	policy=SP03	start=2027-02-23T10%3A00	end=2027-02-23T12%3A00	deadline=2027-02-21T17%3A00	capacity=25	fee=12.0
+
+# Venue Requests
+request	VR01	event=EV03	venue=VE01	organiser=US02	status=pending	reason=
+request	VR02	event=EV04	venue=VE03	organiser=US02	status=approved	reason=Room+confirmed.
+request	VR03	event=EV05	venue=VE02	organiser=US02	status=approved	reason=Student+Commons+confirmed.
+request	VR04	event=EV06	venue=VE01	organiser=US02	status=approved	reason=Lab+confirmed.
+request	VR05	event=EV07	venue=VE02	organiser=US02	status=approved	reason=Student+Commons+confirmed.
+request	VR06	event=EV08	venue=VE03	organiser=US02	status=approved	reason=
+request	VR07	event=EV09	venue=VE01	organiser=US02	status=approved	reason=
+request	VR08	event=EV10	venue=VE03	organiser=US02	status=rejected	reason=Event+rejected
+request	VR09	event=EV11	venue=VE03	organiser=US02	status=rejected	reason=Requested+capacity+exceeds+the+room+capacity.
+request	VR10	event=EV12	venue=VE01	organiser=US02	status=approved	reason=
+
+# Registrations
+registration	RG01	event=EV06	participant=US04	status=registered	payment=submitted	attended=false	confirmation=WDS2027A
+registration	RG02	event=EV07	participant=US04	status=registered	payment=verified	attended=false	confirmation=CCN2027A
+registration	RG03	event=EV08	participant=US04	status=registered	payment=not_required	attended=false	confirmation=SSS2026A
+registration	RG04	event=EV09	participant=US04	status=registered	payment=not_required	attended=true	confirmation=STT2026A
+registration	RG05	event=EV10	participant=US04	status=registered	payment=refund_pending	attended=false	confirmation=CPW2027A
+registration	RG06	event=EV12	participant=US04	status=withdrawn	payment=pending	attended=false	confirmation=CVW2027A
+
+# Payments
+payment	PY01	registration=RG01	participant=US04	amount=15.0	reference=DEMO-WEB-001	status=pending	reason=
+payment	PY02	registration=RG02	participant=US04	amount=20.0	reference=DEMO-CULTURE-001	status=verified	reason=Reference+checked.
+payment	PY03	registration=RG05	participant=US04	amount=10.0	reference=DEMO-PHOTO-001	status=verified	reason=Reference+checked.
+
+# Refunds
+refund	RF01	registration=RG05	amount=10.0	status=pending	reason=Event+cancelled
+
+# Event Updates
+update	UP01	event=EV05	message=Meet+at+the+Student+Commons+entrance+15+minutes+before+the+session.	date=2026-12-15T10%3A00
+update	UP02	event=EV09	message=Slides+were+shared+with+attendees+after+the+talk.	date=2026-12-10T16%3A30
+
+# Feedback
+feedback	FB01	event=EV09	participant=US04	rating=5	comment=The+project+demos+were+clear+and+the+Q%26A+was+helpful.

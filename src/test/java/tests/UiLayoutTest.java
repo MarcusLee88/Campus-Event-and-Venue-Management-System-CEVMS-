@@ -82,7 +82,11 @@ public final class UiLayoutTest {
                 case FINANCE_OFFICER: dashboard = new FinanceOfficerDashboard(data, null, () -> { }); break;
                 default: throw new AssertionError("Unknown role");
             }
-            for (String section : data.current().sections()) {
+            List<String> sections = List.of(data.current().sections());
+            if (!sections.contains("Profile")) {
+                throw new AssertionError("Profile is missing from the " + role.label() + " menu");
+            }
+            for (String section : sections) {
                 checkButtons(dashboard.show(section));
             }
         }

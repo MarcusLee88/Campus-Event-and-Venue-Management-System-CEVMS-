@@ -119,15 +119,30 @@ public class TextStore {
 
     public void save() throws IOException {
         Files.createDirectories(path.toAbsolutePath().getParent());
+        List<String> recordTypes = new ArrayList<>(List.of("user", "category", "policy",
+                "venue", "event", "request", "registration", "payment", "refund", "update", "feedback"));
+        // Include any extra record types already present in the file.
+        for (Record row : records) {
+            if (!recordTypes.contains(row.type())) {
+                recordTypes.add(row.type());
+            }
+        }
+
         List<String> lines = new ArrayList<>();
         lines.add("# CEVMS text data | type<TAB>id<TAB>field=value | UTF-8 URL-encoded values");
-        for (Record row : records) {
-            StringBuilder line = new StringBuilder(row.type()).append('\t').append(row.id());
-            for (Map.Entry<String, String> field : row.fields().entrySet()) {
-                line.append('\t').append(field.getKey()).append('=')
-                        .append(encode(field.getValue()));
+        for (String type : recordTypes) {
+            List<Record> group = all(type);
+            if (group.isEmpty()) continue;
+            lines.add("");
+            lines.add("# " + sectionTitle(type));
+            for (Record row : group) {
+                StringBuilder line = new StringBuilder(row.type()).append('\t').append(row.id());
+                for (Map.Entry<String, String> field : row.fields().entrySet()) {
+                    line.append('\t').append(field.getKey()).append('=')
+                            .append(encode(field.getValue()));
+                }
+                lines.add(line.toString());
             }
-            lines.add(line.toString());
         }
 
         // Replace the old file only after the entire new snapshot is written.
@@ -142,6 +157,23 @@ public class TextStore {
             }
         } finally {
             Files.deleteIfExists(temp);
+        }
+    }
+
+    private static String sectionTitle(String type) {
+        switch (type) {
+            case "user": return "Users";
+            case "category": return "Categories";
+            case "policy": return "Policies";
+            case "venue": return "Venues";
+            case "event": return "Events";
+            case "request": return "Venue Requests";
+            case "registration": return "Registrations";
+            case "payment": return "Payments";
+            case "refund": return "Refunds";
+            case "update": return "Event Updates";
+            case "feedback": return "Feedback";
+            default: return type;
         }
     }
 }

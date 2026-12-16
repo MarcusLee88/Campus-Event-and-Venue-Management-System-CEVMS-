@@ -8,5 +8,5 @@ import shared.Role;
 public final class VenueOfficer extends Account {
     public VenueOfficer(Record data) { super(data); }
     @Override public Role role() { return Role.VENUE_OFFICER; }
-    @Override public String[] sections() { return new String[]{"Overview","Venues","Booking Requests","Schedule","Utilisation"}; }
+    @Override public String[] sections() { return new String[]{"Overview","Venues","Booking Requests","Schedule","Utilisation","Profile"}; }
 }

@@ -1,5 +1,6 @@
 package ui;
 
+import login.AuthenticationService;
 import shared.Record;
 import shared.SharedDataService;
 import javax.swing.*;
@@ -36,6 +37,7 @@ public abstract class RoleDashboard {
         page.add(heading);
         page.add(Box.createVerticalStrut(16));
         if (section.equals("Overview")) overview(page);
+        else if (section.equals("Profile")) profile(page);
         else render(section, page);
         JScrollPane scroll = new JScrollPane(page);
         scroll.setBorder(null);
@@ -50,6 +52,50 @@ public abstract class RoleDashboard {
         note(page, "Welcome, " + service.current().name() + ". Signed in as "
                 + service.current().role().label() + ".");
         table(page, service.all("event"), "title", "start", "status", "capacity", "fee", "venue");
+    }
+
+    private void profile(JPanel page) {
+        table(page,List.of(service.current().data()),"name","email","phone","role","roleId");
+        AuthenticationService auth = new AuthenticationService(service);
+        action(page, "Edit name", () -> {
+            JTextField name = Theme.field();
+            name.setText(service.current().name());
+            JPanel panel = new JPanel(new GridLayout(0, 1, 0, 6));
+            panel.add(Theme.label("Name"));
+            panel.add(name);
+            if (Theme.confirm(window, "Edit name", panel)) {
+                auth.changeName(name.getText());
+                message("Name updated.");
+            }
+        });
+        action(page, "Edit phone number", () -> {
+            JTextField phone = Theme.field();
+            phone.setText(service.current().data().get("phone"));
+            JPanel panel = new JPanel(new GridLayout(0, 1, 0, 6));
+            panel.add(Theme.label("Phone number"));
+            panel.add(phone);
+            if (Theme.confirm(window, "Edit phone number", panel)) {
+                auth.changePhone(phone.getText());
+                message("Phone number updated.");
+            }
+        });
+        action(page, "Change password", () -> {
+            JPasswordField currentPassword = Theme.passwordField();
+            JPasswordField newPassword = Theme.passwordField();
+            JPasswordField confirmPassword = Theme.passwordField();
+            JPanel panel = new JPanel(new GridLayout(0, 1, 0, 6));
+            panel.add(Theme.label("Current password"));
+            panel.add(currentPassword);
+            panel.add(Theme.label("New password (at least 8 characters)"));
+            panel.add(newPassword);
+            panel.add(Theme.label("Confirm new password"));
+            panel.add(confirmPassword);
+            if (Theme.confirm(window, "Change password", panel)) {
+                auth.changePassword(currentPassword.getPassword(), newPassword.getPassword(),
+                        confirmPassword.getPassword());
+                message("Password updated.");
+            }
+        });
     }
 
     /** Each role supplies its own numbers; this class only draws the cards. */
