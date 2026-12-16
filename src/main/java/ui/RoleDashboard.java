@@ -26,88 +26,26 @@ public abstract class RoleDashboard {
     }
 
     public final JComponent show(String section) {
-        JPanel page = new JPanel();
+        JPanel page;
+        if (section.equals("Profile")) page = profile();
+        else page = render(section);
         page.setBackground(Theme.PALE);
-        page.setLayout(new BoxLayout(page, BoxLayout.Y_AXIS));
-        page.setBorder(BorderFactory.createEmptyBorder(4, 4, 28, 4));
-        JLabel heading = new JLabel(section);
-        heading.setFont(Theme.font(25, true));
-        heading.setForeground(Theme.NAVY);
-        heading.setAlignmentX(Component.LEFT_ALIGNMENT);
-        page.add(heading);
-        page.add(Box.createVerticalStrut(16));
-        if (section.equals("Overview")) overview(page);
-        else if (section.equals("Profile")) profile(page);
-        else render(section, page);
+        page.setBorder(BorderFactory.createEmptyBorder(4,4,28,4));
         JScrollPane scroll = new JScrollPane(page);
         scroll.setBorder(null);
         scroll.getVerticalScrollBar().setUnitIncrement(18);
         return scroll;
     }
 
-    protected abstract void render(String section, JPanel page);
+    protected abstract JPanel render(String section);
 
-    protected void overview(JPanel page) {
-        stats(page);
-        note(page, "Welcome, " + service.current().name() + ". Signed in as "
-                + service.current().role().label() + ".");
-        table(page, service.all("event"), "title", "start", "status", "capacity", "fee", "venue");
+    // The form supplies the four editable cards. Only their numbers change on refresh.
+    protected void stats(JLabel... numbers) {
+        int[] counts = summaryCounts();
+        for (int i = 0; i < numbers.length; i++) numbers[i].setText(String.valueOf(counts[i]));
     }
 
-    private void profile(JPanel page) {
-        table(page,List.of(service.current().data()),"name","email","phone","role","roleId");
-        AuthenticationService auth = new AuthenticationService(service);
-        action(page, "Edit name", () -> {
-            JTextField name = Theme.field();
-            name.setText(service.current().name());
-            JPanel panel = new JPanel(new GridLayout(0, 1, 0, 6));
-            panel.add(Theme.label("Name"));
-            panel.add(name);
-            if (Theme.confirm(window, "Edit name", panel)) {
-                auth.changeName(name.getText());
-                message("Name updated.");
-            }
-        });
-        action(page, "Edit phone number", () -> {
-            JTextField phone = Theme.field();
-            phone.setText(service.current().data().get("phone"));
-            JPanel panel = new JPanel(new GridLayout(0, 1, 0, 6));
-            panel.add(Theme.label("Phone number"));
-            panel.add(phone);
-            if (Theme.confirm(window, "Edit phone number", panel)) {
-                auth.changePhone(phone.getText());
-                message("Phone number updated.");
-            }
-        });
-        action(page, "Change password", () -> {
-            JPasswordField currentPassword = Theme.passwordField();
-            JPasswordField newPassword = Theme.passwordField();
-            JPasswordField confirmPassword = Theme.passwordField();
-            JPanel panel = new JPanel(new GridLayout(0, 1, 0, 6));
-            panel.add(Theme.label("Current password"));
-            panel.add(currentPassword);
-            panel.add(Theme.label("New password (at least 8 characters)"));
-            panel.add(newPassword);
-            panel.add(Theme.label("Confirm new password"));
-            panel.add(confirmPassword);
-            if (Theme.confirm(window, "Change password", panel)) {
-                auth.changePassword(currentPassword.getPassword(), newPassword.getPassword(),
-                        confirmPassword.getPassword());
-                message("Password updated.");
-            }
-        });
-    }
-
-    /** Each role supplies its own numbers; this class only draws the cards. */
-    protected void stats(JPanel page) {
-        String[][] items = summaryCards();
-        JPanel cards=new JPanel(new GridLayout(1,4,12,0)); cards.setOpaque(false);
-        cards.setAlignmentX(Component.LEFT_ALIGNMENT);
-        cards.setMaximumSize(new Dimension(Integer.MAX_VALUE,125));
-        for(String[] item:items) cards.add(Theme.statCard(item[0],item[1],item[2]));
-        page.add(cards); page.add(Box.createVerticalStrut(22));
-    }
-    protected abstract String[][] summaryCards();
+    protected abstract int[] summaryCounts();
 
     protected int count(String type,String field,String value) {
         int total=0;
@@ -115,12 +53,8 @@ public abstract class RoleDashboard {
         return total;
     }
 
-    protected JButton button(String label) {
-        return Theme.button(label);
-    }
-
     // Read-only cells wrap their text. Wide tables scroll horizontally instead of clipping values.
-    protected JTable table(JPanel page, List<Record> rows, String... fields) {
+    protected JTable table(JTable table, List<Record> rows, String... fields) {
         String[] headers = new String[fields.length + 1];
         headers[0] = "ID";
         System.arraycopy(fields, 0, headers, 1, fields.length);
@@ -133,7 +67,7 @@ public abstract class RoleDashboard {
             for (int i = 0; i < fields.length; i++) cells[i + 1] = record.get(fields[i]);
             model.addRow(cells);
         }
-        JTable table = new JTable(model);
+        table.setModel(model);
         table.setFont(Theme.font(13, false));
         table.setBackground(Color.WHITE);
         table.setFillsViewportHeight(true);
@@ -184,19 +118,13 @@ public abstract class RoleDashboard {
             table.setRowHeight(row, height);
             totalHeight += height;
         }
-        JScrollPane frame = new JScrollPane(table);
+        JScrollPane frame = (JScrollPane) SwingUtilities.getAncestorOfClass(JScrollPane.class, table);
         frame.getViewport().setBackground(Color.WHITE);
         frame.setAlignmentX(Component.LEFT_ALIGNMENT);
         frame.setBorder(null);
         int visibleHeight = Math.min(420, Math.max(145, totalHeight));
         frame.setPreferredSize(new Dimension(920, visibleHeight));
         frame.setMaximumSize(new Dimension(Integer.MAX_VALUE, visibleHeight));
-        JPanel card=Theme.card(); card.setLayout(new BorderLayout()); card.add(frame,BorderLayout.CENTER);
-        card.setAlignmentX(Component.LEFT_ALIGNMENT);
-        card.setPreferredSize(new Dimension(920,visibleHeight+42));
-        card.setMaximumSize(new Dimension(Integer.MAX_VALUE,visibleHeight+42));
-        page.add(card);
-        page.add(Box.createVerticalStrut(14));
         return table;
     }
 
@@ -228,46 +156,40 @@ public abstract class RoleDashboard {
         }
     }
 
-    protected void note(JPanel page, String text) {
-        JTextArea label = new JTextArea(text);
-        label.setEditable(false);
-        label.setLineWrap(true);
-        label.setWrapStyleWord(true);
-        label.setOpaque(false);
-        label.setFont(Theme.font(14, false));
-        label.setForeground(Theme.TEXT);
-        label.setAlignmentX(Component.LEFT_ALIGNMENT);
-        int lines = Math.max(1, (text.length() + 59) / 60);
-        label.setRows(lines);
-        label.setPreferredSize(new Dimension(850, lines * 22 + 8));
-        label.setMaximumSize(new Dimension(Integer.MAX_VALUE, lines * 22 + 8));
-        page.add(label);
-        page.add(Box.createVerticalStrut(8));
-    }
-
     /** Card used by the manager, venue, and finance summary pages. */
     protected void summary(JPanel page,String title,String detail) {
-        JPanel card=Theme.card(); card.setLayout(new BoxLayout(card,BoxLayout.Y_AXIS));
-        card.setAlignmentX(Component.LEFT_ALIGNMENT);
-        card.setMaximumSize(new Dimension(Integer.MAX_VALUE,104));
-        JLabel heading=Theme.label(title); heading.setFont(Theme.font(15,true));
-        JTextArea description=new JTextArea(detail); description.setEditable(false);
-        description.setOpaque(false); description.setLineWrap(true); description.setWrapStyleWord(true);
-        description.setFont(Theme.font(13,false)); description.setForeground(Theme.MUTED);
-        card.add(heading); card.add(Box.createVerticalStrut(7)); card.add(description);
-        page.add(card); page.add(Box.createVerticalStrut(10));
+        SummaryPanel summary = new SummaryPanel();
+        summary.heading.setText(title);
+        summary.detail.setText(detail);
+        page.add(summary);
+        page.add(Box.createVerticalStrut(10));
+    }
+
+    public abstract JPanel sidebar();
+
+    // Keep navigation independent of captions edited in Design.
+    private String selectedSection = "Overview";
+
+    public String selectedSection() {
+        return selectedSection;
+    }
+
+    protected void connectMenu(JButton[] buttons) {
+        String[] sections = service.current().sections();
+        for (int i = 0; i < buttons.length; i++) {
+            JButton button = buttons[i];
+            String item = sections[i];
+            button.setSelected(item.equals(selectedSection));
+            button.addActionListener(e -> {
+                selectedSection = item;
+                for (JButton choice : buttons) choice.setSelected(choice == button);
+                refresh.run();
+            });
+        }
     }
 
     // Every action refreshes the current page after its service saves a change.
-    protected void action(JPanel page, String label, Task task) {
-        JPanel row = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
-        row.setOpaque(false);
-        row.setAlignmentX(Component.LEFT_ALIGNMENT);
-        row.setMaximumSize(new Dimension(Integer.MAX_VALUE, 52));
-        JButton button = Theme.button(label);
-        row.add(button);
-        page.add(row);
-        page.add(Box.createVerticalStrut(6));
+    protected void action(JButton button, Task task) {
         button.addActionListener(e -> {
             try {
                 task.run();
@@ -290,54 +212,27 @@ public abstract class RoleDashboard {
     }
 
     protected String ask(String label) {
-        JPanel panel = new JPanel();
-        panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
-        panel.add(Theme.label(label));
-        panel.add(Box.createVerticalStrut(7));
-        JTextField field = Theme.field();
-        panel.add(field);
-        if (!Theme.confirm(window,label,panel)) {
-            return null;
-        }
-        return field.getText().trim();
+        IdPanel panel = new IdPanel();
+        panel.prompt.setText(label);
+        if (!Theme.confirm(window, label, panel)) return null;
+        return panel.value.getText().trim();
     }
 
-    // A scrolling form keeps every label and input visible, even for long event forms.
-    protected Map<String, String> form(String title, String... labels) {
-        JPanel fieldsPanel = new JPanel();
-        fieldsPanel.setLayout(new BoxLayout(fieldsPanel, BoxLayout.Y_AXIS));
-        fieldsPanel.setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
-        Map<String, JComponent> fields = new LinkedHashMap<>();
-        for (String label : labels) {
-            fieldsPanel.add(Theme.label(label));
-            fieldsPanel.add(Box.createVerticalStrut(6));
-            JComponent input;
-            if(label.startsWith("Decision")) input=Theme.combo(new String[]{"approve","reject"});
-            else if(label.contains("(true/false)")) input=Theme.combo(new String[]{"true","false"});
-            else if(label.startsWith("Rating")) input=Theme.combo(new String[]{"1","2","3","4","5"});
-            else input=Theme.field();
-            input.setAlignmentX(Component.LEFT_ALIGNMENT);
-            fieldsPanel.add(input);
-            fieldsPanel.add(Box.createVerticalStrut(14));
-            fields.put(label, input);
-        }
-        JScrollPane scroll = new JScrollPane(fieldsPanel);
+    protected Map<String,String> form(String title, JPanel panel, String[] labels, JComponent... inputs) {
+        panel.setBorder(BorderFactory.createEmptyBorder(12,12,12,12));
+        JScrollPane scroll = new JScrollPane(panel);
         scroll.setBorder(null);
         scroll.setPreferredSize(new Dimension(550, Math.min(510, labels.length * 72 + 20)));
         scroll.getVerticalScrollBar().setUnitIncrement(18);
-        if (!Theme.confirm(window,title,scroll)) {
-            return null;
-        }
-        Map<String, String> result = new LinkedHashMap<>();
-        for (String label : labels) {
-            JComponent input = fields.get(label);
-            String value;
+        if (!Theme.confirm(window, title, scroll)) return null;
+        Map<String,String> result = new LinkedHashMap<>();
+        for (int i = 0; i < labels.length; i++) {
+            JComponent input = inputs[i];
             if (input instanceof JComboBox) {
-                value = String.valueOf(((JComboBox<?>) input).getSelectedItem());
+                result.put(labels[i], String.valueOf(((JComboBox<?>)input).getSelectedItem()));
             } else {
-                value = ((JTextField) input).getText().trim();
+                result.put(labels[i], ((JTextField)input).getText().trim());
             }
-            result.put(label, value);
         }
         return result;
     }
@@ -356,5 +251,41 @@ public abstract class RoleDashboard {
 
     protected List<Record> mine(List<Record> rows, String field) {
         return filter(rows, field, service.current().id());
+    }
+    private JPanel profile() {
+        ProfilePage page = new ProfilePage();
+        table(page.records1,List.of(service.current().data()),"name","email","phone","role","roleId");
+        AuthenticationService auth = new AuthenticationService(service);
+        action(page.editNameButton,  () -> {
+            NamePanel panel = new NamePanel();
+            JTextField name = panel.name;
+            name.setText(service.current().data().get("name"));
+            if (Theme.confirm(window, "Edit name", panel)) {
+                auth.changeName(name.getText());
+                message("Name updated.");
+            }
+        });
+        action(page.editPhoneNumberButton,  () -> {
+            PhonePanel panel = new PhonePanel();
+            JTextField phone = panel.phoneNumber;
+            phone.setText(service.current().data().get("phone"));
+            if (Theme.confirm(window, "Edit phone number", panel)) {
+                auth.changePhone(phone.getText());
+                message("Phone number updated.");
+            }
+        });
+        action(page.changePasswordButton,  () -> {
+            PasswordPanel panel = new PasswordPanel();
+            JPasswordField currentPassword = panel.currentPassword;
+            JPasswordField newPassword = panel.newPassword;
+            JPasswordField confirmPassword = panel.confirmNewPassword;
+            if (Theme.confirm(window, "Change password", panel)) {
+                auth.changePassword(currentPassword.getPassword(), newPassword.getPassword(),
+                        confirmPassword.getPassword());
+                message("Password updated.");
+            }
+        });
+
+        return page;
     }
 }

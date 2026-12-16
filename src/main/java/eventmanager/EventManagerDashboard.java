@@ -16,51 +16,69 @@ import java.util.*;
 public final class EventManagerDashboard extends RoleDashboard {
     private final EventManagerService actions;
     public EventManagerDashboard(SharedDataService service,JFrame window,Runnable refresh) { super(service,window,refresh); actions=new EventManagerService(service); }
-    @Override protected String[][] summaryCards() {
-        return new String[][] {
-            {"TOTAL EVENTS", String.valueOf(service.all("event").size()), "All proposals"},
-            {"AWAITING REVIEW", String.valueOf(count("event", "status", "submitted")), "Submitted events"},
-            {"OPEN EVENTS", String.valueOf(count("event", "status", "open")), "Taking registrations"},
-            {"ATTENDANCE", String.valueOf(count("registration", "attended", "true")), "Marked present"}
+    @Override public JPanel sidebar() {
+        Sidebar menu = new Sidebar();
+        connectMenu(menu.buttons());
+        return menu;
+    }
+
+    @Override protected int[] summaryCounts() {
+        return new int[] {
+            service.all("event").size(),
+            count("event", "status", "submitted"),
+            count("event", "status", "open"),
+            count("registration", "attended", "true")
         };
     }
-    @Override protected void render(String section,JPanel page) {
+    @Override protected JPanel render(String section) {
         switch (section) {
-            case "Proposals": proposals(page); break;
-            case "Accounts": accounts(page); break;
-            case "Categories": categories(page); break;
-            case "Policies": policies(page); break;
-            case "Trends": trends(page); break;
-            default: break;
+            case "Overview": return overview();
+            case "Proposals": return proposals();
+            case "Accounts": return accounts();
+            case "Categories": return categories();
+            case "Policies": return policies();
+            case "Trends": return trends();
+            default: throw new IllegalArgumentException("Unknown page " + section);
         }
     }
-    private void proposals(JPanel page) {
-        table(page,service.all("event"),"title","organiser","start","status","remarks","venue");
-        action(page,"Approve / reject",()->{
-            Map<String,String> f=form("Review proposal","Event ID","Decision (approve/reject)","Remarks");
+    private JPanel proposals() {
+        ProposalsPage page = new ProposalsPage();
+        table(page.records1,service.all("event"),"title","organiser","start","status","remarks","venue");
+        action(page.approveRejectButton, ()->{
+            ReviewProposalForm dialog = new ReviewProposalForm();
+            Map<String,String> f = form("Review proposal", dialog,
+                    new String[]{"Event ID", "Decision (approve/reject)", "Remarks"},
+                    dialog.eventId, dialog.decisionApproveReject, dialog.remarks);
             if(f!=null) actions.reviewEvent(f.get("Event ID"),decision(f.get("Decision (approve/reject)")),f.get("Remarks"));
         });
-        action(page,"Cancel event",()->{
-            Map<String,String> f=form("Cancel event","Event ID","Reason");
+        action(page.cancelEventButton, ()->{
+            CancelEventForm dialog = new CancelEventForm();
+            Map<String,String> f = form("Cancel event", dialog,
+                    new String[]{"Event ID", "Reason"},
+                    dialog.eventId, dialog.reason);
             if(f!=null) actions.cancelEvent(f.get("Event ID"),f.get("Reason"));
         });
+        return page;
     }
-    private void accounts(JPanel page) {
-        note(page, "Select a user row to manage its account details.");
-        JTable users=table(page,service.all("user"),"name","email","role","roleId","active");
-        action(page,"Manage Selected Account",()->{
+
+    private JPanel accounts() {
+        AccountsPage page = new AccountsPage();
+        JTable users=table(page.records1,service.all("user"),"name","email","role","roleId","active");
+        action(page.manageSelectedAccountButton, ()->{
             int row=users.getSelectedRow();
             if(row<0) throw new IllegalArgumentException("Select a user in the table first");
             String id = users.getModel().getValueAt(users.convertRowIndexToModel(row), 0).toString();
             Record user=service.get("user",id);
-            JTextField name = Theme.field();
+            ManageAccountPanel form = new ManageAccountPanel();
+            form.accountId.setText(id);
+            JTextField name = form.name;
             name.setText(user.get("name"));
-            JTextField email = Theme.field();
+            JTextField email = form.email;
             email.setText(user.get("email"));
-            JTextField roleId = Theme.field();
+            JTextField roleId = form.roleId;
             roleId.setText(user.get("roleId"));
             Role originalRole = Role.valueOf(user.get("role"));
-            JComboBox<Role> roles=Theme.combo(Role.values());
+            JComboBox<Role> roles=form.roles;
             roles.setSelectedItem(originalRole);
             roles.addActionListener(e -> {
                 if (roles.getSelectedItem() == originalRole) {
@@ -78,41 +96,25 @@ public final class EventManagerDashboard extends RoleDashboard {
                 label.setBackground(selected?ui.Theme.PALE:Color.WHITE);
                 return label;
             });
-            JCheckBox active=new JCheckBox("Account active",user.get("active").equals("true"));
-            JPanel form = new JPanel(new GridLayout(0, 2, 8, 8));
-            form.add(Theme.label("Account ID"));
-            form.add(Theme.label(id));
-            form.add(Theme.label("Name"));
-            form.add(name);
-            form.add(Theme.label("Email"));
-            form.add(email);
-            form.add(Theme.label("Role"));
-            form.add(roles);
-            form.add(Theme.label("Role ID (leave blank to generate)"));
-            form.add(roleId);
-            form.add(Theme.label("Status"));
-            form.add(active);
-            JButton reset = Theme.secondaryButton("Reset Password");
+            JCheckBox active = form.active;
+            active.setSelected(user.get("active").equals("true"));
+            JButton reset = form.reset;
             reset.addActionListener(e -> resetPassword(SwingUtilities.getWindowAncestor(form), user));
-            form.add(Theme.label("Password"));
-            form.add(reset);
             if (Theme.confirm(window, "Manage Selected Account", form)) {
                 actions.account(id, name.getText(), email.getText(), (Role) roles.getSelectedItem(),
                         roleId.getText(), active.isSelected());
                 message("Account updated.");
             }
         });
+        return page;
     }
 
+
     private void resetPassword(Window parent, Record user) {
-        JPasswordField newPassword = Theme.passwordField();
-        JPasswordField confirmPassword = Theme.passwordField();
-        JPanel form = new JPanel(new GridLayout(0, 1, 0, 6));
-        form.add(Theme.label(user.get("name") + " (" + user.get("email") + ")"));
-        form.add(Theme.label("New password (at least 8 characters)"));
-        form.add(newPassword);
-        form.add(Theme.label("Confirm new password"));
-        form.add(confirmPassword);
+        ResetPanel form = new ResetPanel();
+        form.account.setText(user.get("name") + " (" + user.get("email") + ")");
+        JPasswordField newPassword = form.newPassword;
+        JPasswordField confirmPassword = form.confirmNewPassword;
         if (!Theme.confirm(parent, "Reset Password", form)) return;
 
         try {
@@ -124,31 +126,57 @@ public final class EventManagerDashboard extends RoleDashboard {
         }
     }
 
-    private void categories(JPanel page) {
-        table(page,service.all("category"),"name","active");
-        action(page,"Add category",()->{
-            Map<String,String> f=form("Category","Name");
+    private JPanel categories() {
+        CategoriesPage page = new CategoriesPage();
+        table(page.records1,service.all("category"),"name","active");
+        action(page.addCategoryButton, ()->{
+            CategoryForm dialog = new CategoryForm();
+            Map<String,String> f = form("Category", dialog,
+                    new String[]{"Name"},
+                    dialog.name);
             if(f!=null) actions.category(f.get("Name"));
         });
+        return page;
     }
-    private void policies(JPanel page) {
-        table(page,service.all("policy"),"name","capacity","refundHours");
-        action(page,"Add policy",()->{
-            Map<String,String> f=form("Capacity and refund policy","Name","Maximum capacity","Refund hours before event");
+
+    private JPanel policies() {
+        PoliciesPage page = new PoliciesPage();
+        table(page.records1,service.all("policy"),"name","capacity","refundHours");
+        action(page.addPolicyButton, ()->{
+            CapacityAndRefundPolicyForm dialog = new CapacityAndRefundPolicyForm();
+            Map<String,String> f = form("Capacity and refund policy", dialog,
+                    new String[]{"Name", "Maximum capacity", "Refund hours before event"},
+                    dialog.name, dialog.maximumCapacity, dialog.refundHoursBeforeEvent);
             if(f!=null) actions.policy(f.get("Name"),f.get("Maximum capacity"),f.get("Refund hours before event"));
         });
+        return page;
     }
-    private void trends(JPanel page) {
+
+    private JPanel trends() {
+        TrendsPage page = new TrendsPage();
         List<Record> events=service.all("event");
-        table(page,events,"title","start","status","capacity");
-        note(page,"Event status and attendance totals:");
+        table(page.records1,events,"title","start","status","capacity");
         for(Record event:events) {
             int attended=0;
             for(Record registration:service.all("registration"))
                 if(registration.get("event").equals(event.id()) && registration.get("attended").equals("true")) attended++;
-            summary(page,event.get("title"),"Status: "+event.get("status")
+            summary(page.summaries,event.get("title"),"Status: "+event.get("status")
                     +"   •   Registered: "+service.activeRegistrations(event.id())
                     +"   •   Attended: "+attended);
         }
+        return page;
     }
+
+    private JPanel overview() {
+        OverviewPage page = new OverviewPage();
+        stats(page.number0, page.number1, page.number2, page.number3);
+
+
+        page.note1.setText(page.note1.getText() + service.current().name() + ". Signed in as "
+                + service.current().role().label() + ".");
+        table(page.records1, service.all("event"), "title", "start", "status", "capacity", "fee", "venue");
+        return page;
+    }
+
+
 }

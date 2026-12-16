@@ -13,18 +13,15 @@ import venueofficer.VenueOfficerDashboard;
 import javax.swing.*;
 import java.awt.*;
 import java.nio.file.Path;
-import java.util.LinkedHashMap;
-import java.util.Map;
 
 /** Starts CEVMS, handles navigation, and chooses the signed-in role's dashboard. */
 public final class Main {
-    private final JFrame window = new JFrame("Campus Event and Venue Management System (CEVMS)");
+    private final MainWindow window = new MainWindow();
     private final SharedDataService service;
     private final AuthenticationService auth;
     private JPanel content;
     private JLabel accountLabel;
     private RoleDashboard dashboard;
-    private String section = "Overview";
 
     public Main() throws Exception {
         service = new SharedDataService(Path.of("data", "cevms.txt"));
@@ -51,30 +48,23 @@ public final class Main {
     }
 
     private void login() {
-        JPanel background = new JPanel(new GridBagLayout());
-        background.setBackground(Theme.NAVY);
-        JPanel card = Theme.card();
-        card.setLayout(new GridBagLayout());
-        card.setBorder(BorderFactory.createEmptyBorder(40, 45, 45, 45));
-        card.setPreferredSize(new Dimension(560, 470));
+        ui.LoginBackground background = new ui.LoginBackground();
         LoginPanel form = new LoginPanel();
-        card.add(form);
+        background.card.add(form);
         JButton signIn = form.signIn();
         signIn.addActionListener(e -> doAction(() -> {
             auth.login(form.email().getText(), form.password().getPassword());
-            section = "Overview";
             openDashboard();
         }));
         form.createAccount().addActionListener(e -> doAction(() -> {
-            Map<String, String> values = form("Create participant account", "Name", "Email", "Password");
-            if (values == null) return;
-            auth.signup(values.get("Name"), values.get("Email"),
-                    values.get("Password").toCharArray());
+            login.SignupPanel signup = new login.SignupPanel();
+            if (!Theme.confirm(window, "Create participant account", signup)) return;
+            auth.signup(signup.name.getText(), signup.email.getText(), signup.password.getPassword());
             Theme.alert(window, "Account created", "Participant account created. Please sign in.", Theme.SUCCESS);
             login();
         }));
-        background.add(card);
-        window.setContentPane(background);
+        window.screen.removeAll();
+        window.screen.add(background);
         window.getRootPane().setDefaultButton(signIn);
         window.revalidate();
         window.repaint();
@@ -103,59 +93,17 @@ public final class Main {
                 throw new IllegalStateException("Unknown account role");
         }
 
-        JPanel root = new JPanel(new BorderLayout());
-        root.setBackground(Theme.PALE);
-        JPanel header = new JPanel(new BorderLayout(20, 0));
-        header.setBackground(Theme.NAVY);
-        header.setBorder(BorderFactory.createEmptyBorder(15, 24, 15, 24));
-        JPanel titles = new JPanel();
-        titles.setOpaque(false);
-        titles.setLayout(new BoxLayout(titles, BoxLayout.Y_AXIS));
-        JLabel title = new JLabel("APU  /  Campus Event and Venue Management System");
-        title.setFont(Theme.font(20, true));
-        title.setForeground(Color.WHITE);
-        titles.add(title);
-        accountLabel = new JLabel();
-        accountLabel.setFont(Theme.font(14, false));
-        accountLabel.setForeground(new Color(222, 231, 244));
-        titles.add(accountLabel);
-        header.add(titles, BorderLayout.WEST);
-        JButton logout = Theme.secondaryButton("Sign out");
+        DashboardPanel root = new DashboardPanel();
+        accountLabel = root.accountLabel;
+        JButton logout = root.logout;
         logout.addActionListener(e -> {
             service.logout();
             login();
         });
-        header.add(logout, BorderLayout.EAST);
-        root.add(header, BorderLayout.NORTH);
-
-        JPanel menu = new JPanel(new GridLayout(0, 1, 0, 5));
-        menu.setBackground(Theme.NAVY);
-        menu.setBorder(BorderFactory.createEmptyBorder(16, 10, 16, 10));
-        for (String item : service.current().sections()) {
-            JButton button = Theme.navButton(item);
-            button.setSelected(item.equals(section));
-            button.setPreferredSize(new Dimension(220, 48));
-            button.addActionListener(e -> {
-                section = item;
-                showSection();
-                for (Component component : menu.getComponents()) {
-                    JButton choice=(JButton)component;
-                    choice.setSelected(choice==button);
-                }
-            });
-            menu.add(button);
-        }
-        JScrollPane menuScroll = new JScrollPane(menu);
-        menuScroll.setBorder(null);
-        menuScroll.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
-        menuScroll.setPreferredSize(new Dimension(245, 0));
-        root.add(menuScroll, BorderLayout.WEST);
-
-        content = new JPanel(new BorderLayout());
-        content.setBackground(Theme.PALE);
-        content.setBorder(BorderFactory.createEmptyBorder(20, 24, 20, 24));
-        root.add(content, BorderLayout.CENTER);
-        window.setContentPane(root);
+        root.menuScroll.setViewportView(dashboard.sidebar());
+        content = root.content;
+        window.screen.removeAll();
+        window.screen.add(root);
         window.revalidate();
         window.repaint();
         showSection();
@@ -167,7 +115,7 @@ public final class Main {
                 + "  ·  Role " + service.current().data().get("roleId"));
         content.removeAll();
         try {
-            content.add(dashboard.show(section), BorderLayout.CENTER);
+            content.add(dashboard.show(dashboard.selectedSection()), BorderLayout.CENTER);
         } catch (Exception e) {
             Theme.alert(window, "Cannot show page", e.getMessage(), Theme.RED);
         }
@@ -186,24 +134,4 @@ public final class Main {
         }
     }
 
-    private Map<String, String> form(String title, String... labels) {
-        JPanel fieldsPanel = new JPanel();
-        fieldsPanel.setLayout(new BoxLayout(fieldsPanel, BoxLayout.Y_AXIS));
-        fieldsPanel.setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
-        Map<String, JTextField> fields = new LinkedHashMap<>();
-        for (String label : labels) {
-            fieldsPanel.add(Theme.label(label));
-            fieldsPanel.add(Box.createVerticalStrut(6));
-            JTextField input = label.equals("Password") ? Theme.passwordField() : Theme.field();
-            fields.put(label, input);
-            fieldsPanel.add(input);
-            fieldsPanel.add(Box.createVerticalStrut(14));
-        }
-        if (!Theme.confirm(window,title,fieldsPanel)) return null;
-        Map<String, String> result = new LinkedHashMap<>();
-        for (String label : labels) {
-            result.put(label, fields.get(label).getText().trim());
-        }
-        return result;
-    }
 }

@@ -122,16 +122,6 @@ public final class Theme {
         return panel;
     }
 
-    public static JPanel statCard(String caption, String value, String detail) {
-        JPanel card=card(); card.setLayout(new BoxLayout(card,BoxLayout.Y_AXIS));
-        JLabel name=label(caption); name.setForeground(MUTED); name.setFont(font(12,true));
-        JLabel number=label(value); number.setFont(font(27,true)); number.setForeground(NAVY);
-        JLabel footer=label(detail); footer.setFont(font(12,false)); footer.setForeground(MUTED);
-        card.add(name); card.add(Box.createVerticalStrut(8)); card.add(number);
-        card.add(Box.createVerticalStrut(5)); card.add(footer);
-        return card;
-    }
-
     private static final class RoundedInputBorder extends AbstractBorder {
         private final JComponent owner;
         RoundedInputBorder(JComponent owner) { this.owner=owner; }
@@ -185,37 +175,28 @@ public final class Theme {
     /** Shared styled confirmation form, also used for role changes. */
     public static boolean confirm(Window parent,String title,JComponent body) {
         JDialog dialog=new JDialog(parent,title,Dialog.ModalityType.APPLICATION_MODAL);
-        JPanel root=new JPanel(new BorderLayout(0,16)); root.setBackground(PALE);
-        root.setBorder(BorderFactory.createEmptyBorder(22,24,22,24));
-        JLabel heading=label(title); heading.setFont(font(21,true)); heading.setForeground(NAVY);
-        root.add(heading,BorderLayout.NORTH);
-        root.add(body,BorderLayout.CENTER);
-        JPanel actions=new JPanel(new FlowLayout(FlowLayout.RIGHT,10,0)); actions.setOpaque(false);
-        JButton cancel=secondaryButton("Cancel"), accept=button("Continue");
+        DialogPanel root = new DialogPanel();
+        root.heading.setText(title);
+        root.body.add(body);
+        JButton cancel = root.cancel;
+        JButton accept = root.accept;
         final boolean[] approved={false};
         cancel.addActionListener(e->dialog.dispose());
         accept.addActionListener(e->{ approved[0]=true; dialog.dispose(); });
-        actions.add(cancel); actions.add(accept); root.add(actions,BorderLayout.SOUTH);
         dialog.setContentPane(root); dialog.getRootPane().setDefaultButton(accept);
         dialog.pack(); dialog.setMinimumSize(new Dimension(430,220));
         dialog.setLocationRelativeTo(parent); dialog.setVisible(true);
         return approved[0];
     }
     public static void alert(Window parent,String title,String message,Color accent) {
-        JPanel body=card(); body.setLayout(new BorderLayout());
-        JTextArea text=new JTextArea(message==null?"":message);
-        text.setFont(font(14,false)); text.setForeground(TEXT); text.setOpaque(false);
-        text.setEditable(false); text.setLineWrap(true); text.setWrapStyleWord(true);
-        text.setPreferredSize(new Dimension(390,Math.max(55,((message==null?0:message.length())/50+1)*24)));
-        body.add(text,BorderLayout.CENTER);
+        MessagePanel root = new MessagePanel();
+        root.heading.setText(title);
+        root.heading.setForeground(accent);
+        root.message.setText(message);
+        root.message.setPreferredSize(new Dimension(390,Math.max(55,((message==null?0:message.length())/50+1)*24)));
         JDialog dialog=new JDialog(parent,title,Dialog.ModalityType.APPLICATION_MODAL);
-        JPanel root=new JPanel(new BorderLayout(0,16)); root.setBackground(PALE);
-        root.setBorder(BorderFactory.createEmptyBorder(22,24,22,24));
-        JLabel heading=label(title); heading.setFont(font(20,true)); heading.setForeground(accent);
-        root.add(heading,BorderLayout.NORTH); root.add(body,BorderLayout.CENTER);
-        JButton close=button("OK"); close.addActionListener(e->dialog.dispose());
-        JPanel footer=new JPanel(new FlowLayout(FlowLayout.RIGHT)); footer.setOpaque(false); footer.add(close);
-        root.add(footer,BorderLayout.SOUTH);
+        JButton close=root.close;
+        close.addActionListener(e->dialog.dispose());
         dialog.setContentPane(root); dialog.getRootPane().setDefaultButton(close);
         dialog.pack(); dialog.setMinimumSize(new Dimension(470,230));
         dialog.setLocationRelativeTo(parent); dialog.setVisible(true);

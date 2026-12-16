@@ -10,38 +10,58 @@ import java.util.*;
 public final class FinanceOfficerDashboard extends RoleDashboard {
     private final FinanceOfficerService actions;
     public FinanceOfficerDashboard(SharedDataService service,JFrame window,Runnable refresh) { super(service,window,refresh); actions=new FinanceOfficerService(service); }
-    @Override protected String[][] summaryCards() {
-        return new String[][] {
-            {"PENDING PAYMENTS", String.valueOf(count("payment", "status", "pending")), "To verify"},
-            {"VERIFIED", String.valueOf(count("payment", "status", "verified")), "Payment records"},
-            {"PENDING REFUNDS", String.valueOf(count("refund", "status", "pending")), "To process"},
-            {"REGISTRATIONS", String.valueOf(service.all("registration").size()), "Across events"}
+    @Override public JPanel sidebar() {
+        Sidebar menu = new Sidebar();
+        connectMenu(menu.buttons());
+        return menu;
+    }
+
+    @Override protected int[] summaryCounts() {
+        return new int[] {
+            count("payment", "status", "pending"),
+            count("payment", "status", "verified"),
+            count("refund", "status", "pending"),
+            service.all("registration").size()
         };
     }
-    @Override protected void render(String section,JPanel page) {
+    @Override protected JPanel render(String section) {
         switch (section) {
-            case "Payments": payments(page); break;
-            case "Refunds": refunds(page); break;
-            case "Balances": balances(page); break;
-            case "Event Fees": fees(page); break;
-            default: break;
+            case "Overview": return overview();
+            case "Payments": return payments();
+            case "Refunds": return refunds();
+            case "Balances": return balances();
+            case "Event Fees": return fees();
+            default: throw new IllegalArgumentException("Unknown page " + section);
         }
     }
-    private void payments(JPanel page) {
-        table(page,service.all("payment"),"registration","participant","amount","reference","status","reason");
-        action(page,"Verify / reject",()->{
-            Map<String,String> f=form("Payment decision","Payment ID","Decision (approve/reject)","Reason");
+    private JPanel payments() {
+        PaymentsPage page = new PaymentsPage();
+        table(page.records1,service.all("payment"),"registration","participant","amount","reference","status","reason");
+        action(page.verifyRejectButton, ()->{
+            PaymentDecisionForm dialog = new PaymentDecisionForm();
+            Map<String,String> f = form("Payment decision", dialog,
+                    new String[]{"Payment ID", "Decision (approve/reject)", "Reason"},
+                    dialog.paymentId, dialog.decisionApproveReject, dialog.reason);
             if(f!=null) actions.reviewPayment(f.get("Payment ID"),decision(f.get("Decision (approve/reject)")),f.get("Reason"));
         });
+        return page;
     }
-    private void refunds(JPanel page) {
-        table(page,service.all("refund"),"registration","amount","status","reason");
-        action(page,"Mark paid / reject",()->{
-            Map<String,String> f=form("Refund decision","Refund ID","Decision (approve/reject)","Reason");
+
+    private JPanel refunds() {
+        RefundsPage page = new RefundsPage();
+        table(page.records1,service.all("refund"),"registration","amount","status","reason");
+        action(page.markPaidRejectButton, ()->{
+            RefundDecisionForm dialog = new RefundDecisionForm();
+            Map<String,String> f = form("Refund decision", dialog,
+                    new String[]{"Refund ID", "Decision (approve/reject)", "Reason"},
+                    dialog.refundId, dialog.decisionApproveReject, dialog.reason);
             if(f!=null) actions.processRefund(f.get("Refund ID"),decision(f.get("Decision (approve/reject)")),f.get("Reason"));
         });
+        return page;
     }
-    private void balances(JPanel page) {
+
+    private JPanel balances() {
+        BalancesPage page = new BalancesPage();
         for(Record event:service.all("event")) {
             double paid=0, refunded=0, outstanding=0;
             for(Record registration:service.all("registration")) {
@@ -52,16 +72,36 @@ public final class FinanceOfficerDashboard extends RoleDashboard {
                 for(Record refund:service.all("refund"))
                     if(refund.get("registration").equals(registration.id()) && refund.get("status").equals("paid")) refunded+=refund.amount("amount");
             }
-            summary(page,event.get("title"),"Payments: RM "+String.format("%.2f",paid)
+            summary(page.summaries,event.get("title"),"Payments: RM "+String.format("%.2f",paid)
                     +"   •   Refunds: RM "+String.format("%.2f",refunded)
                     +"   •   Outstanding: RM "+String.format("%.2f",outstanding));
         }
+        return page;
     }
-    private void fees(JPanel page) {
-        table(page,service.all("event"),"title","status","fee");
-        action(page,"Set event fee",()->{
-            Map<String,String> f=form("Event fee","Event ID","Fee (MYR)");
+
+    private JPanel fees() {
+        EventFeesPage page = new EventFeesPage();
+        table(page.records1,service.all("event"),"title","status","fee");
+        action(page.setEventFeeButton, ()->{
+            EventFeeForm dialog = new EventFeeForm();
+            Map<String,String> f = form("Event fee", dialog,
+                    new String[]{"Event ID", "Fee (MYR)"},
+                    dialog.eventId, dialog.feeMyr);
             if(f!=null) actions.setFee(f.get("Event ID"),f.get("Fee (MYR)"));
         });
+        return page;
     }
+
+    private JPanel overview() {
+        OverviewPage page = new OverviewPage();
+        stats(page.number0, page.number1, page.number2, page.number3);
+
+
+        page.note1.setText(page.note1.getText() + service.current().name() + ". Signed in as "
+                + service.current().role().label() + ".");
+        table(page.records1, service.all("event"), "title", "start", "status", "capacity", "fee", "venue");
+        return page;
+    }
+
+
 }

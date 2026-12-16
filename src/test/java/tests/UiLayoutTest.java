@@ -30,10 +30,13 @@ public final class UiLayoutTest {
 
     private static final class Page extends RoleDashboard {
         Page(SharedDataService data) { super(data, null, () -> { }); }
-        @Override protected void render(String section, JPanel panel) { }
-        @Override protected String[][] summaryCards() { return new String[0][0]; }
+        @Override public JPanel sidebar() { return new JPanel(); }
+        @Override protected JPanel render(String section) { return new JPanel(); }
+        @Override protected int[] summaryCounts() { return new int[0]; }
         JTable makeTable(JPanel panel, Record row) {
-            return table(panel, List.of(row), "description");
+            JTable table = new JTable();
+            panel.add(new JScrollPane(table));
+            return table(table, List.of(row), "description");
         }
     }
 
@@ -86,8 +89,14 @@ public final class UiLayoutTest {
             if (!sections.contains("Profile")) {
                 throw new AssertionError("Profile is missing from the " + role.label() + " menu");
             }
-            for (String section : sections) {
-                checkButtons(dashboard.show(section));
+            JPanel menu = dashboard.sidebar();
+            for (int i = 0; i < sections.size(); i++) {
+                JButton nav = (JButton) menu.getComponent(i);
+                nav.doClick(0);
+                if (!nav.isSelected() || !dashboard.selectedSection().equals(sections.get(i))) {
+                    throw new AssertionError("Wrong page for " + sections.get(i));
+                }
+                checkButtons(dashboard.show(dashboard.selectedSection()));
             }
         }
         System.out.println("UI text layout checks passed");
