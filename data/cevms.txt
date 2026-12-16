@@ -15,6 +15,7 @@ category	TE01	name=Technology	active=true
 category	CO01	name=Community	active=true
 category	PO01	name=Porn	active=true
 category	CA01	name=Career+Development	active=true
+category	MU01	name=Music	active=true
 
 # Policies
 policy	SP01	name=Standard	capacity=500	refundHours=48
