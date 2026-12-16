@@ -10,3 +10,6 @@ user	US02	name=Event+Organiser	email=eventorganiser%40gmail.com	phone=	role=EVEN
 user	US03	name=Finance+Officer	email=finacneofficer%40gmail.com	phone=	role=FINANCE_OFFICER	active=true	salt=1ExiiPnECgqaONH7sHFalg%3D%3D	hash=HshO1FbGh9HJYDVfZbvKWUrkZ%2FfVL4foVev91mVCp%2BM%3D	roleId=FO01
 user	US04	name=Participant	email=participant%40gmail.com	phone=	role=PARTICIPANT	active=true	salt=o%2BQ6i74RUfIfFlsJ%2FX%2FyHw%3D%3D	hash=FMqKCw9m1wSfIQVigb0PSMV6ZwzIEIjUFkVQGDsUzs8%3D	roleId=PA01
 user	US05	name=Venue+Officer	email=venueofficer%40gmail.com	phone=	role=VENUE_OFFICER	active=true	salt=%2BEmNPsxSjZ8PizqPUCKIFQ%3D%3D	hash=vz34rhH6Durv9pFqbhOBKVxRbh%2B0spvvDAtCJty6OEY%3D	roleId=VO01
+category	PO01	name=Porn	active=true
+policy	SP02	name=Porn+Education	capacity=50	refundHours=24
+event	EV01	organiser=US02	status=submitted	remarks=	venue=	title=Test+1	description=testing	category=PO01	policy=SP02	start=2026-12-25T12%3A30	end=2026-12-30T14%3A30	deadline=2026-12-24T12%3A00	capacity=50	fee=25.0
