@@ -2,7 +2,7 @@
 
 # Users
 user	US01	name=Event+Manager	email=eventmanager%40gmail.com	phone=	role=EVENT_MANAGER	active=true	salt=YkgEHIZu4QmA3jI0VSsZUQ%3D%3D	hash=X9eLfrYRs3cRyZAOwWoLwY93bKGibxBDuYfR56ciOIQ%3D	roleId=EM01
-user	US02	name=Event+Organiser	email=eventorganiser%40gmail.com	phone=6969696969	role=EVENT_ORGANISER	active=true	salt=jNLzrY1WsZgL5Uohht6MUA%3D%3D	hash=LGG6Fuc2XRuHpeZnAXuByMGC7a%2BcgV1cb%2FZNjzoYPVw%3D	roleId=EO01
+user	US02	name=Event+Organiser	email=eventorganiser%40gmail.com	phone=6969696969	role=EVENT_ORGANISER	active=true	salt=f%2FUHQ1SCnQi6jQqzSMaraA%3D%3D	hash=yQmPiIH5%2FDacu6%2B5LUAl7TE3DOYtyH%2B2DACfMMl8KGs%3D	roleId=EO01
 user	US03	name=Finance+Officer	email=finacneofficer%40gmail.com	phone=12345543	role=FINANCE_OFFICER	active=true	salt=1ExiiPnECgqaONH7sHFalg%3D%3D	hash=HshO1FbGh9HJYDVfZbvKWUrkZ%2FfVL4foVev91mVCp%2BM%3D	roleId=FO01
 user	US04	name=Beh+Kai+Xian	email=participant%40gmail.com	phone=0189999999	role=PARTICIPANT	active=true	salt=%2FCi32M097L7N%2FLN6CDs75A%3D%3D	hash=yGIzEZH06TIup925yy2yIe8YyTUw4nQkUkKuKTooh60%3D	roleId=PA01
 user	US05	name=Venue+Officer	email=venueofficer%40gmail.com	phone=0109788654	role=VENUE_OFFICER	active=true	salt=%2BEmNPsxSjZ8PizqPUCKIFQ%3D%3D	hash=vz34rhH6Durv9pFqbhOBKVxRbh%2B0spvvDAtCJty6OEY%3D	roleId=VO01

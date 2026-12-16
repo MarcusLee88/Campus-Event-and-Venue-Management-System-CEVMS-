@@ -1,5 +1,6 @@
 package eventmanager;
 
+import login.AuthenticationService;
 import shared.Record;
 import shared.Role;
 import shared.SharedDataService;
@@ -8,6 +9,7 @@ import ui.Theme;
 import javax.swing.*;
 import java.awt.Color;
 import java.awt.GridLayout;
+import java.awt.Window;
 import java.util.*;
 
 /** Event Manager's own dashboard and actions. */
@@ -44,15 +46,29 @@ public final class EventManagerDashboard extends RoleDashboard {
         });
     }
     private void accounts(JPanel page) {
-        note(page,"Every new account starts as Participant. Select a user row to assign any role, including Event Manager.");
+        note(page, "Select a user row to manage its account details.");
         JTable users=table(page,service.all("user"),"name","email","role","roleId","active");
-        action(page,"Change selected user's role",()->{
+        action(page,"Manage Selected Account",()->{
             int row=users.getSelectedRow();
             if(row<0) throw new IllegalArgumentException("Select a user in the table first");
-            String id=users.getValueAt(row,0).toString();
+            String id = users.getModel().getValueAt(users.convertRowIndexToModel(row), 0).toString();
             Record user=service.get("user",id);
+            JTextField name = Theme.field();
+            name.setText(user.get("name"));
+            JTextField email = Theme.field();
+            email.setText(user.get("email"));
+            JTextField roleId = Theme.field();
+            roleId.setText(user.get("roleId"));
+            Role originalRole = Role.valueOf(user.get("role"));
             JComboBox<Role> roles=Theme.combo(Role.values());
-            roles.setSelectedItem(Role.valueOf(user.get("role")));
+            roles.setSelectedItem(originalRole);
+            roles.addActionListener(e -> {
+                if (roles.getSelectedItem() == originalRole) {
+                    roleId.setText(user.get("roleId"));
+                } else {
+                    roleId.setText("");
+                }
+            });
             roles.setFont(ui.Theme.font(14,false));
             roles.setRenderer((list,value,index,selected,focus)->{
                 JLabel label=new JLabel(value==null?"":value.label());
@@ -63,15 +79,51 @@ public final class EventManagerDashboard extends RoleDashboard {
                 return label;
             });
             JCheckBox active=new JCheckBox("Account active",user.get("active").equals("true"));
-            JPanel form=new JPanel(new GridLayout(0,1,8,8));
-            form.add(new JLabel("User: "+user.get("name")+" ("+user.get("email")+")"));
-            form.add(new JLabel("Assign role"));
+            JPanel form = new JPanel(new GridLayout(0, 2, 8, 8));
+            form.add(Theme.label("Account ID"));
+            form.add(Theme.label(id));
+            form.add(Theme.label("Name"));
+            form.add(name);
+            form.add(Theme.label("Email"));
+            form.add(email);
+            form.add(Theme.label("Role"));
             form.add(roles);
+            form.add(Theme.label("Role ID (leave blank to generate)"));
+            form.add(roleId);
+            form.add(Theme.label("Status"));
             form.add(active);
-            if(Theme.confirm(window,"Manage account",form))
-                actions.account(id,(Role)roles.getSelectedItem(),active.isSelected());
+            JButton reset = Theme.secondaryButton("Reset Password");
+            reset.addActionListener(e -> resetPassword(SwingUtilities.getWindowAncestor(form), user));
+            form.add(Theme.label("Password"));
+            form.add(reset);
+            if (Theme.confirm(window, "Manage Selected Account", form)) {
+                actions.account(id, name.getText(), email.getText(), (Role) roles.getSelectedItem(),
+                        roleId.getText(), active.isSelected());
+                message("Account updated.");
+            }
         });
     }
+
+    private void resetPassword(Window parent, Record user) {
+        JPasswordField newPassword = Theme.passwordField();
+        JPasswordField confirmPassword = Theme.passwordField();
+        JPanel form = new JPanel(new GridLayout(0, 1, 0, 6));
+        form.add(Theme.label(user.get("name") + " (" + user.get("email") + ")"));
+        form.add(Theme.label("New password (at least 8 characters)"));
+        form.add(newPassword);
+        form.add(Theme.label("Confirm new password"));
+        form.add(confirmPassword);
+        if (!Theme.confirm(parent, "Reset Password", form)) return;
+
+        try {
+            new AuthenticationService(service).resetPassword(user.id(), newPassword.getPassword(),
+                    confirmPassword.getPassword());
+            Theme.alert(parent, "Success", "Password reset.", Theme.SUCCESS);
+        } catch (Exception e) {
+            Theme.alert(parent, "Password reset failed", e.getMessage(), Theme.RED);
+        }
+    }
+
     private void categories(JPanel page) {
         table(page,service.all("category"),"name","active");
         action(page,"Add category",()->{

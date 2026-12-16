@@ -53,10 +53,10 @@ public class WorkflowTest {
         new AuthenticationService(s).signup("Student Three","student3@apu.edu.my","student345".toCharArray());
         Record secondManager=new AuthenticationService(s).signup("Second Manager","manager2@apu.edu.my","manager234".toCharArray());
         EventManagerService managerActions=new EventManagerService(s);
-        managerActions.account(organiser.id(),Role.EVENT_ORGANISER,true);
-        managerActions.account(officer.id(),Role.VENUE_OFFICER,true);
-        managerActions.account(finance.id(),Role.FINANCE_OFFICER,true);
-        managerActions.account(secondManager.id(),Role.EVENT_MANAGER,true);
+        managerActions.account(organiser.id(), organiser.get("name"), organiser.get("email"), Role.EVENT_ORGANISER, "", true);
+        managerActions.account(officer.id(), officer.get("name"), officer.get("email"), Role.VENUE_OFFICER, "", true);
+        managerActions.account(finance.id(), finance.get("name"), finance.get("email"), Role.FINANCE_OFFICER, "", true);
+        managerActions.account(secondManager.id(), secondManager.get("name"), secondManager.get("email"), Role.EVENT_MANAGER, "", true);
         if(!organiser.get("roleId").equals("EO01") || !officer.get("roleId").equals("VO01")
                 || !finance.get("roleId").equals("FO01"))
             throw new AssertionError("Staff role IDs were not assigned");
@@ -109,6 +109,7 @@ public class WorkflowTest {
             lineNumber++;
         }
         checkParticipantProfile(file);
+        checkManagedAccount(file);
         checkStaffProfile(file, "manager@apu.edu.my", "manager123", Role.EVENT_MANAGER);
         checkStaffProfile(file, "organiser@apu.edu.my", "organiser123", Role.EVENT_ORGANISER);
         checkStaffProfile(file, "venue@apu.edu.my", "venue12345", Role.VENUE_OFFICER);
@@ -141,6 +142,52 @@ public class WorkflowTest {
         if (!savedStudent.id().equals(student.id()) || !savedStudent.name().equals("Updated Student")
                 || !savedStudent.data().get("phone").equals("0123456789")) {
             throw new AssertionError("Participant profile changes did not persist correctly");
+        }
+    }
+
+    private static void checkManagedAccount(Path file) throws Exception {
+        SharedDataService data = new SharedDataService(file);
+        AuthenticationService auth = new AuthenticationService(data);
+        Account manager = auth.login("manager@apu.edu.my", "manager123".toCharArray());
+        Record user = auth.signup("Demo User", "demo@apu.edu.my", "demoPass123".toCharArray());
+        EventManagerService accounts = new EventManagerService(data);
+        fail(() -> accounts.account(manager.id(), "Manager", "manager@apu.edu.my", Role.EVENT_MANAGER, "EM01", false));
+        fail(() -> accounts.account(manager.id(), "Manager", "manager@apu.edu.my", Role.PARTICIPANT, "", true));
+        fail(() -> accounts.account(user.id(), "Demo User", "MANAGER@apu.edu.my", Role.FINANCE_OFFICER, "FO07", true));
+        fail(() -> accounts.account(user.id(), "Demo User", "demo@apu.edu.my", Role.FINANCE_OFFICER, "FO01", true));
+        fail(() -> accounts.account(user.id(), "Demo User", "demo@apu.edu.my", Role.FINANCE_OFFICER, "PA07", true));
+        accounts.account(user.id(), " Updated Demo ", "UPDATED@apu.edu.my", Role.FINANCE_OFFICER, "fo7", false);
+
+        SharedDataService reopened = new SharedDataService(file);
+        Record saved = reopened.get("user", user.id());
+        if (!saved.get("name").equals("Updated Demo") || !saved.get("email").equals("updated@apu.edu.my")
+                || !saved.get("role").equals("FINANCE_OFFICER") || !saved.get("roleId").equals("FO07")
+                || !saved.get("active").equals("false")) {
+            throw new AssertionError("Managed account changes did not persist");
+        }
+        AuthenticationService savedAuth = new AuthenticationService(reopened);
+        fail(() -> savedAuth.login("updated@apu.edu.my", "demoPass123".toCharArray()));
+        savedAuth.login("manager@apu.edu.my", "manager123".toCharArray());
+        new EventManagerService(reopened).account(user.id(), saved.get("name"), saved.get("email"),
+                Role.FINANCE_OFFICER, saved.get("roleId"), true);
+        fail(() -> savedAuth.login("demo@apu.edu.my", "demoPass123".toCharArray()));
+        Account updated = savedAuth.login("updated@apu.edu.my", "demoPass123".toCharArray());
+        if (!updated.id().equals(user.id()) || updated.role() != Role.FINANCE_OFFICER) {
+            throw new AssertionError("Updated login did not open the assigned role");
+        }
+
+        fail(() -> savedAuth.resetPassword(user.id(), "resetPass123".toCharArray(), "resetPass123".toCharArray()));
+        savedAuth.login("manager@apu.edu.my", "manager123".toCharArray());
+        fail(() -> savedAuth.resetPassword(user.id(), "short".toCharArray(), "short".toCharArray()));
+        fail(() -> savedAuth.resetPassword(user.id(), "resetPass123".toCharArray(), "different123".toCharArray()));
+        savedAuth.resetPassword(user.id(), "resetPass123".toCharArray(), "resetPass123".toCharArray());
+
+        AuthenticationService resetAuth = new AuthenticationService(new SharedDataService(file));
+        resetAuth.login("manager@apu.edu.my", "manager123".toCharArray());
+        fail(() -> resetAuth.login("updated@apu.edu.my", "demoPass123".toCharArray()));
+        Account resetUser = resetAuth.login("updated@apu.edu.my", "resetPass123".toCharArray());
+        if (!resetUser.id().equals(user.id())) {
+            throw new AssertionError("Password reset did not apply to the selected account");
         }
     }
 

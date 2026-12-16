@@ -94,29 +94,42 @@ public final class AuthenticationService extends SharedDataService {
             throws IOException {
         try {
             Record user = signedInUser();
-            String oldSalt = user.get("salt");
-            String oldHash = user.get("hash");
-            if (!oldHash.equals(hash(currentPassword, oldSalt))) {
+            if (!user.get("hash").equals(hash(currentPassword, user.get("salt")))) {
                 throw new IllegalArgumentException("Current password is incorrect");
             }
-            if (newPassword.length < 8) {
-                throw new IllegalArgumentException("Password needs at least 8 characters");
-            }
-            if (!Arrays.equals(newPassword, confirmation)) {
-                throw new IllegalArgumentException("New passwords do not match");
-            }
-
-            setPassword(user, newPassword);
-            try {
-                save();
-            } catch (IOException e) {
-                user.set("salt", oldSalt).set("hash", oldHash);
-                throw e;
-            }
+            saveNewPassword(user, newPassword, confirmation);
         } finally {
             Arrays.fill(currentPassword, '\0');
             Arrays.fill(newPassword, '\0');
             Arrays.fill(confirmation, '\0');
+        }
+    }
+
+    public void resetPassword(String userId, char[] newPassword, char[] confirmation) throws IOException {
+        try {
+            role(Role.EVENT_MANAGER);
+            saveNewPassword(get("user", userId), newPassword, confirmation);
+        } finally {
+            Arrays.fill(newPassword, '\0');
+            Arrays.fill(confirmation, '\0');
+        }
+    }
+
+    private void saveNewPassword(Record user, char[] newPassword, char[] confirmation) throws IOException {
+        if (newPassword.length < 8) {
+            throw new IllegalArgumentException("Password needs at least 8 characters");
+        }
+        if (!Arrays.equals(newPassword, confirmation)) {
+            throw new IllegalArgumentException("New passwords do not match");
+        }
+        String oldSalt = user.get("salt");
+        String oldHash = user.get("hash");
+        setPassword(user, newPassword);
+        try {
+            save();
+        } catch (IOException e) {
+            user.set("salt", oldSalt).set("hash", oldHash);
+            throw e;
         }
     }
 
