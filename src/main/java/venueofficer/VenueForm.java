@@ -1,13 +1,10 @@
 package venueofficer;
 
-import ui.Theme;
-
 /** Edit the layout in NetBeans Design. Keep application logic outside generated blocks. */
 public class VenueForm extends javax.swing.JPanel {
     public VenueForm() {
         initComponents();
         activeTrueFalse.setModel(new javax.swing.DefaultComboBoxModel<>(new String[]{"true","false"}));
-        activeTrueFalse.setFont(Theme.font(14,false));
     }
 
 
@@ -15,47 +12,37 @@ public class VenueForm extends javax.swing.JPanel {
     private void initComponents() {
         java.awt.GridBagConstraints gridBagConstraints;
         nameLabel = new javax.swing.JLabel();
-        name = Theme.field();
+        name = new javax.swing.JTextField(25);
         capacityLabel = new javax.swing.JLabel();
-        capacity = Theme.field();
+        capacity = new javax.swing.JTextField(25);
         locationLabel = new javax.swing.JLabel();
-        location = Theme.field();
+        location = new javax.swing.JTextField(25);
         facilitiesLabel = new javax.swing.JLabel();
-        facilities = Theme.field();
+        facilities = new javax.swing.JTextField(25);
         activeTrueFalseLabel = new javax.swing.JLabel();
         activeTrueFalse = new javax.swing.JComboBox<String>();
         setLayout(new java.awt.GridBagLayout());
         nameLabel.setText("Name");
-        nameLabel.setFont(Theme.font(14, true));
-        nameLabel.setForeground(new java.awt.Color(0x1d2b42));
         gridBagConstraints = new java.awt.GridBagConstraints(0, 0, 1, 1, 1.0, 0.0, 17, 2, new java.awt.Insets(0, 0, 0, 0), 0, 0);
         add(nameLabel, gridBagConstraints);
         gridBagConstraints = new java.awt.GridBagConstraints(0, 1, 1, 1, 1.0, 0.0, 17, 2, new java.awt.Insets(6, 0, 0, 0), 0, 0);
         add(name, gridBagConstraints);
         capacityLabel.setText("Capacity");
-        capacityLabel.setFont(Theme.font(14, true));
-        capacityLabel.setForeground(new java.awt.Color(0x1d2b42));
         gridBagConstraints = new java.awt.GridBagConstraints(0, 2, 1, 1, 1.0, 0.0, 17, 2, new java.awt.Insets(14, 0, 0, 0), 0, 0);
         add(capacityLabel, gridBagConstraints);
         gridBagConstraints = new java.awt.GridBagConstraints(0, 3, 1, 1, 1.0, 0.0, 17, 2, new java.awt.Insets(6, 0, 0, 0), 0, 0);
         add(capacity, gridBagConstraints);
         locationLabel.setText("Location");
-        locationLabel.setFont(Theme.font(14, true));
-        locationLabel.setForeground(new java.awt.Color(0x1d2b42));
         gridBagConstraints = new java.awt.GridBagConstraints(0, 4, 1, 1, 1.0, 0.0, 17, 2, new java.awt.Insets(14, 0, 0, 0), 0, 0);
         add(locationLabel, gridBagConstraints);
         gridBagConstraints = new java.awt.GridBagConstraints(0, 5, 1, 1, 1.0, 0.0, 17, 2, new java.awt.Insets(6, 0, 0, 0), 0, 0);
         add(location, gridBagConstraints);
         facilitiesLabel.setText("Facilities");
-        facilitiesLabel.setFont(Theme.font(14, true));
-        facilitiesLabel.setForeground(new java.awt.Color(0x1d2b42));
         gridBagConstraints = new java.awt.GridBagConstraints(0, 6, 1, 1, 1.0, 0.0, 17, 2, new java.awt.Insets(14, 0, 0, 0), 0, 0);
         add(facilitiesLabel, gridBagConstraints);
         gridBagConstraints = new java.awt.GridBagConstraints(0, 7, 1, 1, 1.0, 0.0, 17, 2, new java.awt.Insets(6, 0, 0, 0), 0, 0);
         add(facilities, gridBagConstraints);
         activeTrueFalseLabel.setText("Active (true/false)");
-        activeTrueFalseLabel.setFont(Theme.font(14, true));
-        activeTrueFalseLabel.setForeground(new java.awt.Color(0x1d2b42));
         gridBagConstraints = new java.awt.GridBagConstraints(0, 8, 1, 1, 1.0, 0.0, 17, 2, new java.awt.Insets(14, 0, 0, 0), 0, 0);
         add(activeTrueFalseLabel, gridBagConstraints);
         activeTrueFalse.setPreferredSize(new java.awt.Dimension(330, 44));

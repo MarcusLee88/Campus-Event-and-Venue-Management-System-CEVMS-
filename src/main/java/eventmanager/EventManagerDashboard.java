@@ -5,9 +5,8 @@ import shared.Record;
 import shared.Role;
 import shared.SharedDataService;
 import ui.RoleDashboard;
-import ui.Theme;
+import ui.Dialogs;
 import javax.swing.*;
-import java.awt.Color;
 import java.awt.GridLayout;
 import java.awt.Window;
 import java.util.*;
@@ -87,20 +86,18 @@ public final class EventManagerDashboard extends RoleDashboard {
                     roleId.setText("");
                 }
             });
-            roles.setFont(ui.Theme.font(14,false));
-            roles.setRenderer((list,value,index,selected,focus)->{
-                JLabel label=new JLabel(value==null?"":value.label());
-                label.setOpaque(true);
-                label.setFont(ui.Theme.font(14,false));
-                label.setBorder(BorderFactory.createEmptyBorder(6,10,6,10));
-                label.setBackground(selected?ui.Theme.PALE:Color.WHITE);
-                return label;
+            roles.setRenderer(new DefaultListCellRenderer() {
+                @Override public java.awt.Component getListCellRendererComponent(
+                        JList<?> list, Object value, int index, boolean selected, boolean focus) {
+                    String label = value == null ? "" : ((Role) value).label();
+                    return super.getListCellRendererComponent(list, label, index, selected, focus);
+                }
             });
             JCheckBox active = form.active;
             active.setSelected(user.get("active").equals("true"));
             JButton reset = form.reset;
             reset.addActionListener(e -> resetPassword(SwingUtilities.getWindowAncestor(form), user));
-            if (Theme.confirm(window, "Manage Selected Account", form)) {
+            if (Dialogs.confirm(window, "Manage Selected Account", form)) {
                 actions.account(id, name.getText(), email.getText(), (Role) roles.getSelectedItem(),
                         roleId.getText(), active.isSelected());
                 message("Account updated.");
@@ -115,14 +112,14 @@ public final class EventManagerDashboard extends RoleDashboard {
         form.account.setText(user.get("name") + " (" + user.get("email") + ")");
         JPasswordField newPassword = form.newPassword;
         JPasswordField confirmPassword = form.confirmNewPassword;
-        if (!Theme.confirm(parent, "Reset Password", form)) return;
+        if (!Dialogs.confirm(parent, "Reset Password", form)) return;
 
         try {
             new AuthenticationService(service).resetPassword(user.id(), newPassword.getPassword(),
                     confirmPassword.getPassword());
-            Theme.alert(parent, "Success", "Password reset.", Theme.SUCCESS);
+            Dialogs.alert(parent, "Success", "Password reset.");
         } catch (Exception e) {
-            Theme.alert(parent, "Password reset failed", e.getMessage(), Theme.RED);
+            Dialogs.alert(parent, "Password reset failed", e.getMessage());
         }
     }
 

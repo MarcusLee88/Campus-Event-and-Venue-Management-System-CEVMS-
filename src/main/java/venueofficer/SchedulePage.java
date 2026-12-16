@@ -1,7 +1,5 @@
 package venueofficer;
 
-import ui.Theme;
-
 /** Edit the layout in NetBeans Design. Keep application logic outside generated blocks. */
 public class SchedulePage extends javax.swing.JPanel {
     public SchedulePage() {
@@ -13,17 +11,14 @@ public class SchedulePage extends javax.swing.JPanel {
     private void initComponents() {
         java.awt.GridBagConstraints gridBagConstraints;
         heading = new javax.swing.JLabel();
-        records1Card = Theme.card();
+        records1Card = new javax.swing.JPanel();
         records1Scroll = new javax.swing.JScrollPane();
         records1 = new javax.swing.JTable();
         space = new javax.swing.JPanel();
         setLayout(new java.awt.GridBagLayout());
         heading.setText("Schedule");
-        heading.setFont(Theme.font(25, true));
-        heading.setForeground(new java.awt.Color(0x112040));
         gridBagConstraints = new java.awt.GridBagConstraints(0, 0, 1, 1, 1.0, 0.0, 17, 2, new java.awt.Insets(0, 0, 0, 0), 0, 0);
         add(heading, gridBagConstraints);
-        records1Card.setOpaque(false);
         gridBagConstraints = new java.awt.GridBagConstraints(0, 1, 1, 1, 1.0, 0.0, 17, 2, new java.awt.Insets(14, 0, 0, 0), 0, 0);
         add(records1Card, gridBagConstraints);
         records1Card.setLayout(new java.awt.GridBagLayout());
@@ -31,7 +26,6 @@ public class SchedulePage extends javax.swing.JPanel {
         gridBagConstraints = new java.awt.GridBagConstraints(0, 0, 1, 1, 1.0, 1.0, 17, 1, new java.awt.Insets(0, 0, 0, 0), 0, 0);
         records1Card.add(records1Scroll, gridBagConstraints);
         records1Scroll.setViewportView(records1);
-        space.setOpaque(false);
         space.setPreferredSize(new java.awt.Dimension(1, 1));
         gridBagConstraints = new java.awt.GridBagConstraints(0, 2, 1, 1, 1.0, 1.0, 17, 1, new java.awt.Insets(0, 0, 0, 0), 0, 0);
         add(space, gridBagConstraints);

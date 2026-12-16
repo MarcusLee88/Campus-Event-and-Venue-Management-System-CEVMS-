@@ -3,7 +3,7 @@ package participant;
 import shared.Record;
 import shared.SharedDataService;
 import ui.RoleDashboard;
-import ui.Theme;
+import ui.Dialogs;
 import javax.swing.*;
 import java.awt.*;
 import java.util.*;

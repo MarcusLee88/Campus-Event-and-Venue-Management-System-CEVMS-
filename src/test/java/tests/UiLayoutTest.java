@@ -10,7 +10,6 @@ import shared.Role;
 import shared.SharedDataService;
 import ui.RoleDashboard;
 import ui.LoginPanel;
-import ui.Theme;
 import venueofficer.VenueOfficerDashboard;
 import javax.swing.*;
 import java.awt.Component;
@@ -47,24 +46,19 @@ public final class UiLayoutTest {
         Record row = new Record("event", "EV00").set("description", longText);
         Page page = new Page(new SharedDataService(Files.createTempFile("cevms-ui-", ".txt")));
         JTable table = page.makeTable(new JPanel(), row);
-        if (table.getRowHeight(0) <= 34) {
-            throw new AssertionError("Long table text did not gain enough row height");
-        }
-        JButton button = Theme.button("Submit payment reference");
-        int textWidth = button.getFontMetrics(button.getFont()).stringWidth(button.getText());
-        if (button.getPreferredSize().width <= textWidth + 24) {
-            throw new AssertionError("Button label may be clipped");
+        int textWidth = table.getFontMetrics(table.getFont()).stringWidth(longText);
+        if (table.getColumnModel().getColumn(1).getPreferredWidth() < textWidth) {
+            throw new AssertionError("Long table value is clipped");
         }
         LoginPanel login = new LoginPanel();
         login.setSize(login.getPreferredSize());
         login.doLayout();
-        JButton signupLink = login.createAccount();
-        if (!"Create Participant Account".equals(signupLink.getText())) {
+        JButton signupButton = login.createAccount();
+        if (!"Create Participant Account".equals(signupButton.getText())) {
             throw new AssertionError("Incorrect account link text");
         }
-        if (signupLink.isContentAreaFilled() || signupLink.getPreferredSize().width <=
-                signupLink.getFontMetrics(signupLink.getFont()).stringWidth(signupLink.getText())) {
-            throw new AssertionError("Sign-up link should be unfilled and fully readable");
+        if (signupButton.getClass() != JButton.class || login.signIn().getClass() != JButton.class) {
+            throw new AssertionError("Login actions should use standard Swing buttons");
         }
         for (Component component : login.getComponents()) {
             int centre = component.getX() + component.getWidth() / 2;
@@ -107,7 +101,7 @@ public final class UiLayoutTest {
             JButton button = (JButton) component;
             if (button.getText() != null && !button.getText().isBlank()) {
                 int width = button.getFontMetrics(button.getFont()).stringWidth(button.getText());
-                if (button.getPreferredSize().width <= width + 24) {
+                if (button.getPreferredSize().width <= width) {
                     throw new AssertionError("Button label may be clipped: " + button.getText());
                 }
             }

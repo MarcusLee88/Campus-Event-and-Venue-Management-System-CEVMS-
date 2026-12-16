@@ -8,7 +8,7 @@ import participant.ParticipantDashboard;
 import shared.SharedDataService;
 import ui.RoleDashboard;
 import ui.LoginPanel;
-import ui.Theme;
+import ui.Dialogs;
 import venueofficer.VenueOfficerDashboard;
 import javax.swing.*;
 import java.awt.*;
@@ -33,7 +33,7 @@ public final class Main {
             try {
                 new Main().start();
             } catch (Exception e) {
-                Theme.alert(null, "Startup error", e.getMessage(), Theme.RED);
+                Dialogs.alert(null, "Startup error", e.getMessage());
             }
         });
     }
@@ -58,9 +58,9 @@ public final class Main {
         }));
         form.createAccount().addActionListener(e -> doAction(() -> {
             login.SignupPanel signup = new login.SignupPanel();
-            if (!Theme.confirm(window, "Create participant account", signup)) return;
+            if (!Dialogs.confirm(window, "Create participant account", signup)) return;
             auth.signup(signup.name.getText(), signup.email.getText(), signup.password.getPassword());
-            Theme.alert(window, "Account created", "Participant account created. Please sign in.", Theme.SUCCESS);
+            Dialogs.alert(window, "Account created", "Participant account created. Please sign in.");
             login();
         }));
         window.screen.removeAll();
@@ -117,7 +117,7 @@ public final class Main {
         try {
             content.add(dashboard.show(dashboard.selectedSection()), BorderLayout.CENTER);
         } catch (Exception e) {
-            Theme.alert(window, "Cannot show page", e.getMessage(), Theme.RED);
+            Dialogs.alert(window, "Cannot show page", e.getMessage());
         }
         content.revalidate();
         content.repaint();
@@ -130,7 +130,7 @@ public final class Main {
         try {
             task.run();
         } catch (Exception e) {
-            Theme.alert(window, "Action could not be completed", e.getMessage(), Theme.RED);
+            Dialogs.alert(window, "Action could not be completed", e.getMessage());
         }
     }
 

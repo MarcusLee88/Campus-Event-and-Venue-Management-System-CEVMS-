@@ -1,13 +1,9 @@
 package eventmanager;
 
-import ui.Theme;
-
 /** Edit the layout in NetBeans Design. Keep application logic outside generated blocks. */
 public class Sidebar extends javax.swing.JPanel {
     public Sidebar() {
         initComponents();
-        setBackground(Theme.NAVY);
-        setBorder(javax.swing.BorderFactory.createEmptyBorder(16,10,16,10));
     }
 
     public javax.swing.JButton[] buttons() {
@@ -17,13 +13,13 @@ public class Sidebar extends javax.swing.JPanel {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
         java.awt.GridBagConstraints gridBagConstraints;
-        overviewButton = Theme.navButton("Overview");
-        proposalsButton = Theme.navButton("Proposals");
-        accountsButton = Theme.navButton("Accounts");
-        categoriesButton = Theme.navButton("Categories");
-        policiesButton = Theme.navButton("Policies");
-        trendsButton = Theme.navButton("Trends");
-        profileButton = Theme.navButton("Profile");
+        overviewButton = new javax.swing.JButton();
+        proposalsButton = new javax.swing.JButton();
+        accountsButton = new javax.swing.JButton();
+        categoriesButton = new javax.swing.JButton();
+        policiesButton = new javax.swing.JButton();
+        trendsButton = new javax.swing.JButton();
+        profileButton = new javax.swing.JButton();
         setLayout(new java.awt.GridBagLayout());
         overviewButton.setText("Overview");
         overviewButton.setPreferredSize(new java.awt.Dimension(220, 48));

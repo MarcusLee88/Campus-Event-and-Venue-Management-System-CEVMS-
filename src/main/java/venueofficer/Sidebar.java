@@ -1,13 +1,9 @@
 package venueofficer;
 
-import ui.Theme;
-
 /** Edit the layout in NetBeans Design. Keep application logic outside generated blocks. */
 public class Sidebar extends javax.swing.JPanel {
     public Sidebar() {
         initComponents();
-        setBackground(Theme.NAVY);
-        setBorder(javax.swing.BorderFactory.createEmptyBorder(16,10,16,10));
     }
 
     public javax.swing.JButton[] buttons() {
@@ -17,12 +13,12 @@ public class Sidebar extends javax.swing.JPanel {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
         java.awt.GridBagConstraints gridBagConstraints;
-        overviewButton = Theme.navButton("Overview");
-        venuesButton = Theme.navButton("Venues");
-        bookingRequestsButton = Theme.navButton("Booking Requests");
-        scheduleButton = Theme.navButton("Schedule");
-        utilisationButton = Theme.navButton("Utilisation");
-        profileButton = Theme.navButton("Profile");
+        overviewButton = new javax.swing.JButton();
+        venuesButton = new javax.swing.JButton();
+        bookingRequestsButton = new javax.swing.JButton();
+        scheduleButton = new javax.swing.JButton();
+        utilisationButton = new javax.swing.JButton();
+        profileButton = new javax.swing.JButton();
         setLayout(new java.awt.GridBagLayout());
         overviewButton.setText("Overview");
         overviewButton.setPreferredSize(new java.awt.Dimension(220, 48));

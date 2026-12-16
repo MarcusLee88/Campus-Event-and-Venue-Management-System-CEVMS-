@@ -1,7 +1,5 @@
 package eventmanager;
 
-import ui.Theme;
-
 /** Edit the layout in NetBeans Design. Keep application logic outside generated blocks. */
 public class CancelEventForm extends javax.swing.JPanel {
     public CancelEventForm() {
@@ -13,20 +11,16 @@ public class CancelEventForm extends javax.swing.JPanel {
     private void initComponents() {
         java.awt.GridBagConstraints gridBagConstraints;
         eventIdLabel = new javax.swing.JLabel();
-        eventId = Theme.field();
+        eventId = new javax.swing.JTextField(25);
         reasonLabel = new javax.swing.JLabel();
-        reason = Theme.field();
+        reason = new javax.swing.JTextField(25);
         setLayout(new java.awt.GridBagLayout());
         eventIdLabel.setText("Event ID");
-        eventIdLabel.setFont(Theme.font(14, true));
-        eventIdLabel.setForeground(new java.awt.Color(0x1d2b42));
         gridBagConstraints = new java.awt.GridBagConstraints(0, 0, 1, 1, 1.0, 0.0, 17, 2, new java.awt.Insets(0, 0, 0, 0), 0, 0);
         add(eventIdLabel, gridBagConstraints);
         gridBagConstraints = new java.awt.GridBagConstraints(0, 1, 1, 1, 1.0, 0.0, 17, 2, new java.awt.Insets(6, 0, 0, 0), 0, 0);
         add(eventId, gridBagConstraints);
         reasonLabel.setText("Reason");
-        reasonLabel.setFont(Theme.font(14, true));
-        reasonLabel.setForeground(new java.awt.Color(0x1d2b42));
         gridBagConstraints = new java.awt.GridBagConstraints(0, 2, 1, 1, 1.0, 0.0, 17, 2, new java.awt.Insets(14, 0, 0, 0), 0, 0);
         add(reasonLabel, gridBagConstraints);
         gridBagConstraints = new java.awt.GridBagConstraints(0, 3, 1, 1, 1.0, 0.0, 17, 2, new java.awt.Insets(6, 0, 0, 0), 0, 0);

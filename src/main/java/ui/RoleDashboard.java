@@ -5,8 +5,6 @@ import shared.Record;
 import shared.SharedDataService;
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
-import javax.swing.table.TableCellRenderer;
-import javax.swing.table.DefaultTableCellRenderer;
 import java.awt.*;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -29,10 +27,8 @@ public abstract class RoleDashboard {
         JPanel page;
         if (section.equals("Profile")) page = profile();
         else page = render(section);
-        page.setBackground(Theme.PALE);
         page.setBorder(BorderFactory.createEmptyBorder(4,4,28,4));
         JScrollPane scroll = new JScrollPane(page);
-        scroll.setBorder(null);
         scroll.getVerticalScrollBar().setUnitIncrement(18);
         return scroll;
     }
@@ -68,92 +64,18 @@ public abstract class RoleDashboard {
             model.addRow(cells);
         }
         table.setModel(model);
-        table.setFont(Theme.font(13, false));
-        table.setBackground(Color.WHITE);
-        table.setFillsViewportHeight(true);
-        table.setForeground(Theme.TEXT);
-        table.setGridColor(Theme.BORDER);
-        table.setSelectionBackground(new Color(228, 236, 249));
-        table.setSelectionForeground(Theme.TEXT);
-        table.setShowGrid(false);
-        table.setIntercellSpacing(new Dimension(0,1));
-        // Fixed row heights stay matched to their wrapped content.
-        table.setAutoCreateRowSorter(false);
+        // Let the scroll pane show wide values without changing Swing's default table style.
         table.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);
-        table.setDefaultRenderer(Object.class, new WrappedCell());
-        table.getTableHeader().setDefaultRenderer(new DefaultTableCellRenderer() {
-            @Override public Component getTableCellRendererComponent(JTable owner,Object value,
-                    boolean selected,boolean focus,int row,int column) {
-                JLabel label=(JLabel)super.getTableCellRendererComponent(owner,value,selected,focus,row,column);
-                label.setOpaque(true); label.setBackground(Theme.NAVY_LIGHT); label.setForeground(Color.WHITE);
-                label.setFont(Theme.font(12,true));
-                label.setBorder(BorderFactory.createEmptyBorder(0,10,0,10));
-                return label;
-            }
-        });
-
         FontMetrics metrics = table.getFontMetrics(table.getFont());
         for (int column = 0; column < headers.length; column++) {
-            int width = column == 0 ? 280 : Math.max(130, metrics.stringWidth(headers[column]) + 30);
+            int width = Math.max(100, metrics.stringWidth(headers[column]) + 24);
             for (int row = 0; row < model.getRowCount(); row++) {
                 String value = String.valueOf(model.getValueAt(row, column));
-                width = Math.max(width, Math.min(320, metrics.stringWidth(value) + 24));
+                width = Math.max(width, metrics.stringWidth(value) + 24);
             }
-            table.getColumnModel().getColumn(column).setPreferredWidth(Math.min(320, width));
+            table.getColumnModel().getColumn(column).setPreferredWidth(width);
         }
-        table.getTableHeader().setPreferredSize(
-                new Dimension(table.getColumnModel().getTotalColumnWidth(),38));
-        int totalHeight = 38;
-        for (int row = 0; row < model.getRowCount(); row++) {
-            int height = 34;
-            for (int column = 0; column < headers.length; column++) {
-                int width = table.getColumnModel().getColumn(column).getPreferredWidth();
-                JTextArea measure = new JTextArea(String.valueOf(model.getValueAt(row, column)));
-                measure.setFont(table.getFont());
-                measure.setLineWrap(true);
-                measure.setWrapStyleWord(true);
-                measure.setSize(width - 16, Short.MAX_VALUE);
-                height = Math.max(height, measure.getPreferredSize().height + 12);
-            }
-            table.setRowHeight(row, height);
-            totalHeight += height;
-        }
-        JScrollPane frame = (JScrollPane) SwingUtilities.getAncestorOfClass(JScrollPane.class, table);
-        frame.getViewport().setBackground(Color.WHITE);
-        frame.setAlignmentX(Component.LEFT_ALIGNMENT);
-        frame.setBorder(null);
-        int visibleHeight = Math.min(420, Math.max(145, totalHeight));
-        frame.setPreferredSize(new Dimension(920, visibleHeight));
-        frame.setMaximumSize(new Dimension(Integer.MAX_VALUE, visibleHeight));
         return table;
-    }
-
-    private static final class WrappedCell extends JTextArea implements TableCellRenderer {
-        WrappedCell() {
-            setLineWrap(true);
-            setWrapStyleWord(true);
-            setEditable(false);
-            setBorder(BorderFactory.createEmptyBorder(6, 8, 6, 8));
-        }
-
-        @Override public Component getTableCellRendererComponent(JTable table, Object value,
-                boolean selected, boolean focus, int row, int column) {
-            setText(value == null ? "" : value.toString());
-            setFont(table.getFont());
-            Color ink=Theme.TEXT;
-            String field=table.getColumnName(column).toLowerCase();
-            if(field.equals("status") || field.equals("payment") || field.equals("active")) {
-                String state=getText().toLowerCase();
-                if(state.equals("approved")||state.equals("verified")||state.equals("paid")
-                        ||state.equals("open")||state.equals("true")) ink=Theme.SUCCESS;
-                if(state.equals("rejected")||state.equals("cancelled")||state.equals("false")) ink=Theme.RED;
-                if(state.equals("pending")||state.equals("submitted")) ink=Theme.WARNING;
-            }
-            setForeground(selected ? Theme.TEXT : ink);
-            setBackground(selected ? table.getSelectionBackground()
-                    : row % 2 == 0 ? Color.WHITE : Theme.PALE);
-            return this;
-        }
     }
 
     /** Card used by the manager, venue, and finance summary pages. */
@@ -204,27 +126,26 @@ public abstract class RoleDashboard {
     protected interface Task { void run() throws Exception; }
 
     protected void error(Exception e) {
-        Theme.alert(window,"Action could not be completed",e.getMessage(),Theme.RED);
+        Dialogs.alert(window,"Action could not be completed",e.getMessage());
     }
 
     protected void message(String text) {
-        Theme.alert(window,"Success",text,Theme.SUCCESS);
+        Dialogs.alert(window,"Success",text);
     }
 
     protected String ask(String label) {
         IdPanel panel = new IdPanel();
         panel.prompt.setText(label);
-        if (!Theme.confirm(window, label, panel)) return null;
+        if (!Dialogs.confirm(window, label, panel)) return null;
         return panel.value.getText().trim();
     }
 
     protected Map<String,String> form(String title, JPanel panel, String[] labels, JComponent... inputs) {
         panel.setBorder(BorderFactory.createEmptyBorder(12,12,12,12));
         JScrollPane scroll = new JScrollPane(panel);
-        scroll.setBorder(null);
         scroll.setPreferredSize(new Dimension(550, Math.min(510, labels.length * 72 + 20)));
         scroll.getVerticalScrollBar().setUnitIncrement(18);
-        if (!Theme.confirm(window, title, scroll)) return null;
+        if (!Dialogs.confirm(window, title, scroll)) return null;
         Map<String,String> result = new LinkedHashMap<>();
         for (int i = 0; i < labels.length; i++) {
             JComponent input = inputs[i];
@@ -260,7 +181,7 @@ public abstract class RoleDashboard {
             NamePanel panel = new NamePanel();
             JTextField name = panel.name;
             name.setText(service.current().data().get("name"));
-            if (Theme.confirm(window, "Edit name", panel)) {
+            if (Dialogs.confirm(window, "Edit name", panel)) {
                 auth.changeName(name.getText());
                 message("Name updated.");
             }
@@ -269,7 +190,7 @@ public abstract class RoleDashboard {
             PhonePanel panel = new PhonePanel();
             JTextField phone = panel.phoneNumber;
             phone.setText(service.current().data().get("phone"));
-            if (Theme.confirm(window, "Edit phone number", panel)) {
+            if (Dialogs.confirm(window, "Edit phone number", panel)) {
                 auth.changePhone(phone.getText());
                 message("Phone number updated.");
             }
@@ -279,7 +200,7 @@ public abstract class RoleDashboard {
             JPasswordField currentPassword = panel.currentPassword;
             JPasswordField newPassword = panel.newPassword;
             JPasswordField confirmPassword = panel.confirmNewPassword;
-            if (Theme.confirm(window, "Change password", panel)) {
+            if (Dialogs.confirm(window, "Change password", panel)) {
                 auth.changePassword(currentPassword.getPassword(), newPassword.getPassword(),
                         confirmPassword.getPassword());
                 message("Password updated.");

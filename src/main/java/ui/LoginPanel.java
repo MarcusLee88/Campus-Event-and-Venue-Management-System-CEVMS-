@@ -1,7 +1,5 @@
 package ui;
 
-import ui.Theme;
-
 /** Edit the layout in NetBeans Design. Keep application logic outside generated blocks. */
 public class LoginPanel extends javax.swing.JPanel {
     public LoginPanel() {
@@ -19,32 +17,24 @@ public class LoginPanel extends javax.swing.JPanel {
         brand = new javax.swing.JLabel();
         subtitle = new javax.swing.JLabel();
         emailLabel = new javax.swing.JLabel();
-        email = Theme.field();
+        email = new javax.swing.JTextField(25);
         passwordLabel = new javax.swing.JLabel();
-        password = Theme.passwordField();
-        signIn = Theme.button("Sign in");
-        createAccount = Theme.linkButton("Create Participant Account");
+        password = new javax.swing.JPasswordField(25);
+        signIn = new javax.swing.JButton();
+        createAccount = new javax.swing.JButton();
         setLayout(new java.awt.GridBagLayout());
         brand.setText("APU  /  CEVMS");
-        brand.setFont(Theme.font(30, true));
-        brand.setForeground(new java.awt.Color(0x112040));
         gridBagConstraints = new java.awt.GridBagConstraints(0, 0, 1, 1, 1.0, 0.0, 10, 0, new java.awt.Insets(0, 0, 0, 0), 0, 0);
         add(brand, gridBagConstraints);
         subtitle.setText("Campus Event and Venue Management System");
-        subtitle.setFont(Theme.font(15, false));
-        subtitle.setForeground(new java.awt.Color(0x1d2b42));
         gridBagConstraints = new java.awt.GridBagConstraints(0, 1, 1, 1, 1.0, 0.0, 10, 0, new java.awt.Insets(8, 0, 0, 0), 0, 0);
         add(subtitle, gridBagConstraints);
         emailLabel.setText("Email");
-        emailLabel.setFont(Theme.font(14, true));
-        emailLabel.setForeground(new java.awt.Color(0x1d2b42));
         gridBagConstraints = new java.awt.GridBagConstraints(0, 2, 1, 1, 1.0, 0.0, 17, 2, new java.awt.Insets(28, 0, 0, 0), 0, 0);
         add(emailLabel, gridBagConstraints);
         gridBagConstraints = new java.awt.GridBagConstraints(0, 3, 1, 1, 1.0, 0.0, 17, 2, new java.awt.Insets(7, 0, 0, 0), 0, 0);
         add(email, gridBagConstraints);
         passwordLabel.setText("Password");
-        passwordLabel.setFont(Theme.font(14, true));
-        passwordLabel.setForeground(new java.awt.Color(0x1d2b42));
         gridBagConstraints = new java.awt.GridBagConstraints(0, 4, 1, 1, 1.0, 0.0, 17, 2, new java.awt.Insets(18, 0, 0, 0), 0, 0);
         add(passwordLabel, gridBagConstraints);
         gridBagConstraints = new java.awt.GridBagConstraints(0, 5, 1, 1, 1.0, 0.0, 17, 2, new java.awt.Insets(7, 0, 0, 0), 0, 0);
