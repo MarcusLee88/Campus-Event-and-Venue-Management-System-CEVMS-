@@ -4,8 +4,6 @@ package ui;
 public class DialogPanel extends javax.swing.JPanel {
     public DialogPanel() {
         initComponents();
-        body.setPreferredSize(null);
-        body.setLayout(new java.awt.BorderLayout());
     }
 
 
@@ -21,10 +19,9 @@ public class DialogPanel extends javax.swing.JPanel {
         heading.setText("Title");
         gridBagConstraints = new java.awt.GridBagConstraints(0, 0, 1, 1, 1.0, 0.0, 17, 2, new java.awt.Insets(0, 0, 0, 0), 0, 0);
         add(heading, gridBagConstraints);
-        body.setPreferredSize(new java.awt.Dimension(470, 100));
         gridBagConstraints = new java.awt.GridBagConstraints(0, 1, 1, 1, 1.0, 1.0, 17, 1, new java.awt.Insets(16, 0, 0, 0), 0, 0);
         add(body, gridBagConstraints);
-        body.setLayout(new java.awt.GridBagLayout());
+        body.setLayout(new java.awt.BorderLayout());
         gridBagConstraints = new java.awt.GridBagConstraints(0, 2, 1, 1, 1.0, 0.0, 13, 0, new java.awt.Insets(16, 0, 0, 0), 0, 0);
         add(buttons, gridBagConstraints);
         buttons.setLayout(new java.awt.GridBagLayout());

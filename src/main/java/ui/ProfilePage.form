@@ -41,7 +41,20 @@
           <Layout class="org.netbeans.modules.form.compat2.layouts.support.JScrollPaneSupportLayout" />
           <SubComponents>
             <Component class="javax.swing.JTable" name="records1">
-              </Component>
+              <Properties>
+                <Property name="autoResizeMode" type="int" value="0" />
+                <Property name="model" type="javax.swing.table.TableModel" editor="org.netbeans.modules.form.editors2.TableModelEditor">
+                  <Table columnCount="6" rowCount="0">
+                    <Column title="ID" type="java.lang.Object" editable="false" />
+                    <Column title="name" type="java.lang.Object" editable="false" />
+                    <Column title="email" type="java.lang.Object" editable="false" />
+                    <Column title="phone" type="java.lang.Object" editable="false" />
+                    <Column title="role" type="java.lang.Object" editable="false" />
+                    <Column title="roleId" type="java.lang.Object" editable="false" />
+                  </Table>
+                </Property>
+              </Properties>
+            </Component>
           </SubComponents>
         </Container>
       </SubComponents>

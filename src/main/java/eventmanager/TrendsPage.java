@@ -4,7 +4,6 @@ package eventmanager;
 public class TrendsPage extends javax.swing.JPanel {
     public TrendsPage() {
         initComponents();
-        summaries.setLayout(new javax.swing.BoxLayout(summaries, javax.swing.BoxLayout.Y_AXIS));
     }
 
 
@@ -15,6 +14,13 @@ public class TrendsPage extends javax.swing.JPanel {
         records1Card = new javax.swing.JPanel();
         records1Scroll = new javax.swing.JScrollPane();
         records1 = new javax.swing.JTable();
+        records1.setAutoResizeMode(javax.swing.JTable.AUTO_RESIZE_OFF);
+        records1.setModel(new javax.swing.table.DefaultTableModel(
+                new Object[][] {}, new String[] {"ID", "title", "start", "status", "capacity"}) {
+            @Override public boolean isCellEditable(int row, int column) {
+                return false;
+            }
+        });
         note1 = new javax.swing.JLabel();
         summaries = new javax.swing.JPanel();
         space = new javax.swing.JPanel();
@@ -34,7 +40,7 @@ public class TrendsPage extends javax.swing.JPanel {
         add(note1, gridBagConstraints);
         gridBagConstraints = new java.awt.GridBagConstraints(0, 3, 1, 1, 1.0, 0.0, 17, 2, new java.awt.Insets(12, 0, 0, 0), 0, 0);
         add(summaries, gridBagConstraints);
-        summaries.setLayout(new java.awt.GridBagLayout());
+        summaries.setLayout(new javax.swing.BoxLayout(summaries, javax.swing.BoxLayout.Y_AXIS));
         space.setPreferredSize(new java.awt.Dimension(1, 1));
         gridBagConstraints = new java.awt.GridBagConstraints(0, 4, 1, 1, 1.0, 1.0, 17, 1, new java.awt.Insets(0, 0, 0, 0), 0, 0);
         add(space, gridBagConstraints);

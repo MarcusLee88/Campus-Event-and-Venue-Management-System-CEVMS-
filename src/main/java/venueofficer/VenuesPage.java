@@ -14,6 +14,13 @@ public class VenuesPage extends javax.swing.JPanel {
         records1Card = new javax.swing.JPanel();
         records1Scroll = new javax.swing.JScrollPane();
         records1 = new javax.swing.JTable();
+        records1.setAutoResizeMode(javax.swing.JTable.AUTO_RESIZE_OFF);
+        records1.setModel(new javax.swing.table.DefaultTableModel(
+                new Object[][] {}, new String[] {"ID", "name", "capacity", "location", "facilities", "active"}) {
+            @Override public boolean isCellEditable(int row, int column) {
+                return false;
+            }
+        });
         addVenueButton = new javax.swing.JButton();
         editDeactivateVenueButton = new javax.swing.JButton();
         space = new javax.swing.JPanel();

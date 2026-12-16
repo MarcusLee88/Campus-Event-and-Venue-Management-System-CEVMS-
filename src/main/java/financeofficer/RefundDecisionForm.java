@@ -4,7 +4,6 @@ package financeofficer;
 public class RefundDecisionForm extends javax.swing.JPanel {
     public RefundDecisionForm() {
         initComponents();
-        decisionApproveReject.setModel(new javax.swing.DefaultComboBoxModel<>(new String[]{"approve","reject"}));
     }
 
 
@@ -15,6 +14,7 @@ public class RefundDecisionForm extends javax.swing.JPanel {
         refundId = new javax.swing.JTextField(25);
         decisionApproveRejectLabel = new javax.swing.JLabel();
         decisionApproveReject = new javax.swing.JComboBox<String>();
+        decisionApproveReject.setModel(new javax.swing.DefaultComboBoxModel<>(new String[]{"approve", "reject"}));
         reasonLabel = new javax.swing.JLabel();
         reason = new javax.swing.JTextField(25);
         setLayout(new java.awt.GridBagLayout());

@@ -4,7 +4,6 @@ package venueofficer;
 public class VenueForm extends javax.swing.JPanel {
     public VenueForm() {
         initComponents();
-        activeTrueFalse.setModel(new javax.swing.DefaultComboBoxModel<>(new String[]{"true","false"}));
     }
 
 
@@ -21,6 +20,7 @@ public class VenueForm extends javax.swing.JPanel {
         facilities = new javax.swing.JTextField(25);
         activeTrueFalseLabel = new javax.swing.JLabel();
         activeTrueFalse = new javax.swing.JComboBox<String>();
+        activeTrueFalse.setModel(new javax.swing.DefaultComboBoxModel<>(new String[]{"true", "false"}));
         setLayout(new java.awt.GridBagLayout());
         nameLabel.setText("Name");
         gridBagConstraints = new java.awt.GridBagConstraints(0, 0, 1, 1, 1.0, 0.0, 17, 2, new java.awt.Insets(0, 0, 0, 0), 0, 0);

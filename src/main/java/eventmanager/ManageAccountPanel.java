@@ -4,7 +4,6 @@ package eventmanager;
 public class ManageAccountPanel extends javax.swing.JPanel {
     public ManageAccountPanel() {
         initComponents();
-        roles.setModel(new javax.swing.DefaultComboBoxModel<>(shared.Role.values()));
     }
 
 
@@ -18,7 +17,8 @@ public class ManageAccountPanel extends javax.swing.JPanel {
         emailLabel = new javax.swing.JLabel();
         email = new javax.swing.JTextField(25);
         rolesLabel = new javax.swing.JLabel();
-        roles = new javax.swing.JComboBox<shared.Role>();
+        roles = new javax.swing.JComboBox<String>();
+        roles.setModel(new javax.swing.DefaultComboBoxModel<>(new String[]{"Event Manager", "Event Organiser", "Participant", "Venue Officer", "Finance Officer"}));
         roleIdLabel = new javax.swing.JLabel();
         roleId = new javax.swing.JTextField(25);
         activeLabel = new javax.swing.JLabel();
@@ -75,7 +75,7 @@ public class ManageAccountPanel extends javax.swing.JPanel {
     public javax.swing.JLabel emailLabel;
     public javax.swing.JTextField email;
     public javax.swing.JLabel rolesLabel;
-    public javax.swing.JComboBox<shared.Role> roles;
+    public javax.swing.JComboBox<String> roles;
     public javax.swing.JLabel roleIdLabel;
     public javax.swing.JTextField roleId;
     public javax.swing.JLabel activeLabel;

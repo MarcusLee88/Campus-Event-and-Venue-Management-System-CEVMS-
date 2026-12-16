@@ -40,7 +40,6 @@ public final class Main {
 
     private void start() {
         window.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        window.setSize(1360, 860);
         window.setMinimumSize(new Dimension(1060, 680));
         window.setLocationRelativeTo(null);
         login();
@@ -52,6 +51,7 @@ public final class Main {
         LoginPanel form = new LoginPanel();
         background.card.add(form);
         JButton signIn = form.signIn();
+        // The login form contains the controls. These listeners call the account service.
         signIn.addActionListener(e -> doAction(() -> {
             auth.login(form.email().getText(), form.password().getPassword());
             openDashboard();

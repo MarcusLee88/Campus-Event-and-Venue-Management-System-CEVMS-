@@ -4,10 +4,6 @@ package app;
 public class DashboardPanel extends javax.swing.JPanel {
     public DashboardPanel() {
         initComponents();
-        menu.setLayout(new java.awt.GridLayout(0,1,0,5));
-        menuScroll.setHorizontalScrollBarPolicy(javax.swing.ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
-        content.setLayout(new java.awt.BorderLayout());
-        content.setPreferredSize(null);
     }
 
 
@@ -20,6 +16,7 @@ public class DashboardPanel extends javax.swing.JPanel {
         accountLabel = new javax.swing.JLabel();
         logout = new javax.swing.JButton();
         menuScroll = new javax.swing.JScrollPane();
+        menuScroll.setHorizontalScrollBarPolicy(javax.swing.ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
         menu = new javax.swing.JPanel();
         content = new javax.swing.JPanel();
         setLayout(new java.awt.GridBagLayout());
@@ -42,10 +39,9 @@ public class DashboardPanel extends javax.swing.JPanel {
         gridBagConstraints = new java.awt.GridBagConstraints(0, 1, 1, 1, 0.0, 1.0, 17, 1, new java.awt.Insets(0, 0, 0, 0), 0, 0);
         add(menuScroll, gridBagConstraints);
         menuScroll.setViewportView(menu);
-        content.setPreferredSize(new java.awt.Dimension(820, 540));
         gridBagConstraints = new java.awt.GridBagConstraints(1, 1, 1, 1, 1.0, 1.0, 17, 1, new java.awt.Insets(0, 0, 0, 0), 0, 0);
         add(content, gridBagConstraints);
-        content.setLayout(new java.awt.GridBagLayout());
+        content.setLayout(new java.awt.BorderLayout());
     }// </editor-fold>//GEN-END:initComponents
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

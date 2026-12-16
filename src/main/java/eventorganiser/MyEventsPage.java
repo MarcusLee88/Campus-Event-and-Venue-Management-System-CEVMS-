@@ -15,6 +15,13 @@ public class MyEventsPage extends javax.swing.JPanel {
         records1Card = new javax.swing.JPanel();
         records1Scroll = new javax.swing.JScrollPane();
         records1 = new javax.swing.JTable();
+        records1.setAutoResizeMode(javax.swing.JTable.AUTO_RESIZE_OFF);
+        records1.setModel(new javax.swing.table.DefaultTableModel(
+                new Object[][] {}, new String[] {"ID", "title", "start", "end", "deadline", "status", "capacity", "fee", "venue", "remarks"}) {
+            @Override public boolean isCellEditable(int row, int column) {
+                return false;
+            }
+        });
         createProposalButton = new javax.swing.JButton();
         editDraftRejectedButton = new javax.swing.JButton();
         submitProposalButton = new javax.swing.JButton();
@@ -24,10 +31,24 @@ public class MyEventsPage extends javax.swing.JPanel {
         records2Card = new javax.swing.JPanel();
         records2Scroll = new javax.swing.JScrollPane();
         records2 = new javax.swing.JTable();
+        records2.setAutoResizeMode(javax.swing.JTable.AUTO_RESIZE_OFF);
+        records2.setModel(new javax.swing.table.DefaultTableModel(
+                new Object[][] {}, new String[] {"ID", "name"}) {
+            @Override public boolean isCellEditable(int row, int column) {
+                return false;
+            }
+        });
         note3 = new javax.swing.JLabel();
         records3Card = new javax.swing.JPanel();
         records3Scroll = new javax.swing.JScrollPane();
         records3 = new javax.swing.JTable();
+        records3.setAutoResizeMode(javax.swing.JTable.AUTO_RESIZE_OFF);
+        records3.setModel(new javax.swing.table.DefaultTableModel(
+                new Object[][] {}, new String[] {"ID", "name", "capacity", "refundHours"}) {
+            @Override public boolean isCellEditable(int row, int column) {
+                return false;
+            }
+        });
         space = new javax.swing.JPanel();
         setLayout(new java.awt.GridBagLayout());
         heading.setText("My Events");

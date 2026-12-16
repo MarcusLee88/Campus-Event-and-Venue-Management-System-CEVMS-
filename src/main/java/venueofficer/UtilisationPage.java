@@ -4,7 +4,6 @@ package venueofficer;
 public class UtilisationPage extends javax.swing.JPanel {
     public UtilisationPage() {
         initComponents();
-        summaries.setLayout(new javax.swing.BoxLayout(summaries, javax.swing.BoxLayout.Y_AXIS));
     }
 
 
@@ -20,7 +19,7 @@ public class UtilisationPage extends javax.swing.JPanel {
         add(heading, gridBagConstraints);
         gridBagConstraints = new java.awt.GridBagConstraints(0, 1, 1, 1, 1.0, 0.0, 17, 2, new java.awt.Insets(12, 0, 0, 0), 0, 0);
         add(summaries, gridBagConstraints);
-        summaries.setLayout(new java.awt.GridBagLayout());
+        summaries.setLayout(new javax.swing.BoxLayout(summaries, javax.swing.BoxLayout.Y_AXIS));
         space.setPreferredSize(new java.awt.Dimension(1, 1));
         gridBagConstraints = new java.awt.GridBagConstraints(0, 2, 1, 1, 1.0, 1.0, 17, 1, new java.awt.Insets(0, 0, 0, 0), 0, 0);
         add(space, gridBagConstraints);

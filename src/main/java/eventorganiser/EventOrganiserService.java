@@ -5,7 +5,6 @@ import shared.Role;
 import shared.SharedDataService;
 import java.io.IOException;
 import java.time.LocalDateTime;
-import java.util.List;
 import java.util.Map;
 
 /** Proposal, venue request, registration, attendance, and update rules. */
@@ -29,7 +28,7 @@ public final class EventOrganiserService extends SharedDataService {
             throws IOException {
         Record event = event(id);
         owner(event);
-        if (!List.of("draft", "rejected").contains(event.get("status"))) {
+        if (!hasStatus(event, "draft", "rejected")) {
             throw new IllegalStateException("Only draft or rejected events can be edited");
         }
         fillEventDetails(event, fields);
@@ -63,7 +62,7 @@ public final class EventOrganiserService extends SharedDataService {
     public void submit(String id) throws IOException {
         Record event = event(id);
         owner(event);
-        if (!List.of("draft", "rejected").contains(event.get("status"))) {
+        if (!hasStatus(event, "draft", "rejected")) {
             throw new IllegalStateException("Only draft/rejected events can be submitted");
         }
         event.set("status", "submitted");
@@ -78,7 +77,7 @@ public final class EventOrganiserService extends SharedDataService {
         if (!venue.get("active").equals("true")) {
             throw new IllegalStateException("Venue inactive");
         }
-        if (!List.of("submitted", "approved").contains(event.get("status"))) {
+        if (!hasStatus(event, "submitted", "approved")) {
             throw new IllegalStateException("Submit the proposal first");
         }
         if (!event.get("venue").isBlank()) {
@@ -103,7 +102,7 @@ public final class EventOrganiserService extends SharedDataService {
         owner(event);
         if (open) {
             // Both event approval and venue confirmation are required.
-            if (!List.of("approved", "closed").contains(event.get("status"))
+            if (!hasStatus(event, "approved", "closed")
                     || event.get("venue").isBlank()) {
                 throw new IllegalStateException("Manager approval and confirmed venue required");
             }
@@ -128,7 +127,7 @@ public final class EventOrganiserService extends SharedDataService {
         Record event = event(registration.get("event"));
         owner(event);
         if (!registration.get("status").equals("registered")
-                || List.of("cancelled", "rejected").contains(event.get("status"))
+                || hasStatus(event, "cancelled", "rejected")
                 || date(event.get("start")).isAfter(LocalDateTime.now())) {
             throw new IllegalStateException("Attendance can be recorded for active events after they start");
         }

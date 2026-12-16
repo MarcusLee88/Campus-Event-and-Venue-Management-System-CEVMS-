@@ -32,6 +32,13 @@ public class OverviewPage extends javax.swing.JPanel {
         records1Card = new javax.swing.JPanel();
         records1Scroll = new javax.swing.JScrollPane();
         records1 = new javax.swing.JTable();
+        records1.setAutoResizeMode(javax.swing.JTable.AUTO_RESIZE_OFF);
+        records1.setModel(new javax.swing.table.DefaultTableModel(
+                new Object[][] {}, new String[] {"ID", "title", "start", "capacity", "fee", "venue"}) {
+            @Override public boolean isCellEditable(int row, int column) {
+                return false;
+            }
+        });
         space = new javax.swing.JPanel();
         setLayout(new java.awt.GridBagLayout());
         heading.setText("Overview");

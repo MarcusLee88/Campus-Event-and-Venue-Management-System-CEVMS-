@@ -4,7 +4,6 @@ package eventmanager;
 public class ReviewProposalForm extends javax.swing.JPanel {
     public ReviewProposalForm() {
         initComponents();
-        decisionApproveReject.setModel(new javax.swing.DefaultComboBoxModel<>(new String[]{"approve","reject"}));
     }
 
 
@@ -15,6 +14,7 @@ public class ReviewProposalForm extends javax.swing.JPanel {
         eventId = new javax.swing.JTextField(25);
         decisionApproveRejectLabel = new javax.swing.JLabel();
         decisionApproveReject = new javax.swing.JComboBox<String>();
+        decisionApproveReject.setModel(new javax.swing.DefaultComboBoxModel<>(new String[]{"approve", "reject"}));
         remarksLabel = new javax.swing.JLabel();
         remarks = new javax.swing.JTextField(25);
         setLayout(new java.awt.GridBagLayout());

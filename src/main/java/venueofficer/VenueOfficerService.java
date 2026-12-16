@@ -4,7 +4,6 @@ import shared.Record;
 import shared.Role;
 import shared.SharedDataService;
 import java.io.IOException;
-import java.util.List;
 
 /** Venue records and booking decisions owned by the Venue Officer. */
 public final class VenueOfficerService extends SharedDataService {
@@ -20,8 +19,7 @@ public final class VenueOfficerService extends SharedDataService {
         int places = positive(capacity, "Capacity");
         for (Record event : all("event")) {
             boolean bookedHere = event.get("venue").equals(venue.id());
-            boolean stillActive = List.of("submitted", "approved", "open", "closed")
-                    .contains(event.get("status"));
+            boolean stillActive = hasStatus(event, "submitted", "approved", "open", "closed");
             if (bookedHere && stillActive) {
                 if (!active) throw new IllegalStateException("Venue has an active booking");
                 if (places < event.number("capacity")) {
@@ -51,7 +49,7 @@ public final class VenueOfficerService extends SharedDataService {
                     || venue.number("capacity") < event.number("capacity")) {
                 throw new IllegalStateException("Venue unavailable or too small");
             }
-            if (!List.of("submitted", "approved").contains(event.get("status"))) {
+            if (!hasStatus(event, "submitted", "approved")) {
                 throw new IllegalStateException("Event not submitted/approved");
             }
             if (!event.get("venue").isBlank()) {
@@ -60,8 +58,7 @@ public final class VenueOfficerService extends SharedDataService {
             // Two time intervals overlap when each starts before the other ends.
             for (Record other : all("event")) {
                 boolean sameVenue = other.get("venue").equals(venue.id());
-                boolean activeBooking = !List.of("rejected", "cancelled")
-                        .contains(other.get("status"));
+                boolean activeBooking = !hasStatus(other, "rejected", "cancelled");
                 boolean overlap = date(event.get("start")).isBefore(date(other.get("end")))
                         && date(other.get("start")).isBefore(date(event.get("end")));
                 if (!other.id().equals(event.id()) && sameVenue && activeBooking && overlap) {

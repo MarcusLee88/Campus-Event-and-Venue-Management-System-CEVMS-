@@ -77,20 +77,13 @@ public final class EventManagerDashboard extends RoleDashboard {
             JTextField roleId = form.roleId;
             roleId.setText(user.get("roleId"));
             Role originalRole = Role.valueOf(user.get("role"));
-            JComboBox<Role> roles=form.roles;
-            roles.setSelectedItem(originalRole);
+            JComboBox<String> roles = form.roles;
+            roles.setSelectedItem(originalRole.label());
             roles.addActionListener(e -> {
-                if (roles.getSelectedItem() == originalRole) {
+                if (originalRole.label().equals(roles.getSelectedItem())) {
                     roleId.setText(user.get("roleId"));
                 } else {
                     roleId.setText("");
-                }
-            });
-            roles.setRenderer(new DefaultListCellRenderer() {
-                @Override public java.awt.Component getListCellRendererComponent(
-                        JList<?> list, Object value, int index, boolean selected, boolean focus) {
-                    String label = value == null ? "" : ((Role) value).label();
-                    return super.getListCellRendererComponent(list, label, index, selected, focus);
                 }
             });
             JCheckBox active = form.active;
@@ -98,7 +91,7 @@ public final class EventManagerDashboard extends RoleDashboard {
             JButton reset = form.reset;
             reset.addActionListener(e -> resetPassword(SwingUtilities.getWindowAncestor(form), user));
             if (Dialogs.confirm(window, "Manage Selected Account", form)) {
-                actions.account(id, name.getText(), email.getText(), (Role) roles.getSelectedItem(),
+                actions.account(id, name.getText(), email.getText(), Role.fromLabel((String) roles.getSelectedItem()),
                         roleId.getText(), active.isSelected());
                 message("Account updated.");
             }

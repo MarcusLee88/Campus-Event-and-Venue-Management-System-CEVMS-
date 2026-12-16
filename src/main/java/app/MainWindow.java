@@ -4,7 +4,6 @@ package app;
 public class MainWindow extends javax.swing.JFrame {
     public MainWindow() {
         initComponents();
-        screen.setLayout(new java.awt.BorderLayout());
     }
 
 
@@ -18,7 +17,7 @@ public class MainWindow extends javax.swing.JFrame {
         screen.setPreferredSize(new java.awt.Dimension(1360, 860));
         gridBagConstraints = new java.awt.GridBagConstraints(0, 0, 1, 1, 1.0, 1.0, 17, 1, new java.awt.Insets(0, 0, 0, 0), 0, 0);
         getContentPane().add(screen, gridBagConstraints);
-        screen.setLayout(new java.awt.GridBagLayout());
+        screen.setLayout(new java.awt.BorderLayout());
         pack();
     }// </editor-fold>//GEN-END:initComponents
 

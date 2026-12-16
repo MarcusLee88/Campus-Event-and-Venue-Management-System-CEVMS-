@@ -4,7 +4,6 @@ package participant;
 public class FeedbackForm extends javax.swing.JPanel {
     public FeedbackForm() {
         initComponents();
-        rating15.setModel(new javax.swing.DefaultComboBoxModel<>(new String[]{"1","2","3","4","5"}));
     }
 
 
@@ -15,6 +14,7 @@ public class FeedbackForm extends javax.swing.JPanel {
         eventId = new javax.swing.JTextField(25);
         rating15Label = new javax.swing.JLabel();
         rating15 = new javax.swing.JComboBox<String>();
+        rating15.setModel(new javax.swing.DefaultComboBoxModel<>(new String[]{"1", "2", "3", "4", "5"}));
         commentLabel = new javax.swing.JLabel();
         comment = new javax.swing.JTextField(25);
         setLayout(new java.awt.GridBagLayout());

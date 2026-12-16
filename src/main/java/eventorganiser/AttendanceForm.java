@@ -4,7 +4,6 @@ package eventorganiser;
 public class AttendanceForm extends javax.swing.JPanel {
     public AttendanceForm() {
         initComponents();
-        attendedTrueFalse.setModel(new javax.swing.DefaultComboBoxModel<>(new String[]{"true","false"}));
     }
 
 
@@ -15,6 +14,7 @@ public class AttendanceForm extends javax.swing.JPanel {
         registrationId = new javax.swing.JTextField(25);
         attendedTrueFalseLabel = new javax.swing.JLabel();
         attendedTrueFalse = new javax.swing.JComboBox<String>();
+        attendedTrueFalse.setModel(new javax.swing.DefaultComboBoxModel<>(new String[]{"true", "false"}));
         setLayout(new java.awt.GridBagLayout());
         registrationIdLabel.setText("Registration ID");
         gridBagConstraints = new java.awt.GridBagConstraints(0, 0, 1, 1, 1.0, 0.0, 17, 2, new java.awt.Insets(0, 0, 0, 0), 0, 0);

@@ -26,7 +26,7 @@ public class SharedDataService {
     }
 
     public Account current() {
-        return root == this ? current : root.current();
+        return root.current;
     }
 
     protected void setCurrent(Account user) {
@@ -57,6 +57,15 @@ public class SharedDataService {
             }
         }
         store.save();
+    }
+
+    // Check whether a record is in one of the allowed states.
+    protected static boolean hasStatus(Record record, String... states) {
+        String status = record.get("status");
+        for (String state : states) {
+            if (status.equals(state)) return true;
+        }
+        return false;
     }
 
     protected static String required(String value, String label) {

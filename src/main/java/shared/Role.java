@@ -12,4 +12,12 @@ public enum Role {
     Role(String label, String prefix) { this.label=label; this.prefix=prefix; }
     public String label() { return label; }
     public String prefix() { return prefix; }
+
+    // Match the name displayed by the GUI Builder dropdown to a saved role.
+    public static Role fromLabel(String label) {
+        for (Role role : values()) {
+            if (role.label.equals(label)) return role;
+        }
+        throw new IllegalArgumentException("Unknown role name");
+    }
 }

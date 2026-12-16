@@ -5,7 +5,6 @@ import shared.Role;
 import shared.SharedDataService;
 import java.io.IOException;
 import java.time.LocalDateTime;
-import java.util.List;
 import java.util.UUID;
 
 /** Registration, withdrawal, payment submission, and feedback rules. */
@@ -69,9 +68,11 @@ public final class ParticipantService extends SharedDataService {
             throws IOException {
         role(Role.PARTICIPANT);
         Record registration = registration(registrationId);
+        String payment = registration.get("payment");
+        boolean canSubmit = payment.equals("pending") || payment.equals("rejected");
         if (!registration.get("participant").equals(current().id())
                 || !registration.get("status").equals("registered")
-                || !List.of("pending", "rejected").contains(registration.get("payment"))) {
+                || !canSubmit) {
             throw new IllegalStateException("Payment not available");
         }
         double submittedAmount = money(amount);

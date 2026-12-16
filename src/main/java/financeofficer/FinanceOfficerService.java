@@ -4,7 +4,6 @@ import shared.Record;
 import shared.Role;
 import shared.SharedDataService;
 import java.io.IOException;
-import java.util.List;
 
 /** Payment, refund, and event fee rules owned by the Finance Officer. */
 public final class FinanceOfficerService extends SharedDataService {
@@ -49,7 +48,7 @@ public final class FinanceOfficerService extends SharedDataService {
                 throw new IllegalStateException("Fee locked after the first registration");
             }
         }
-        if (List.of("open", "closed", "completed", "cancelled").contains(event.get("status"))) {
+        if (hasStatus(event, "open", "closed", "completed", "cancelled")) {
             throw new IllegalStateException("Fee locked for this event");
         }
         event.set("fee", money(amount));

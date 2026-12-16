@@ -33,7 +33,7 @@ public final class UiLayoutTest {
         @Override protected JPanel render(String section) { return new JPanel(); }
         @Override protected int[] summaryCounts() { return new int[0]; }
         JTable makeTable(JPanel panel, Record row) {
-            JTable table = new JTable();
+            JTable table = new JTable(0, 2);
             panel.add(new JScrollPane(table));
             return table(table, List.of(row), "description");
         }

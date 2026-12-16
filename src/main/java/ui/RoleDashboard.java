@@ -27,7 +27,6 @@ public abstract class RoleDashboard {
         JPanel page;
         if (section.equals("Profile")) page = profile();
         else page = render(section);
-        page.setBorder(BorderFactory.createEmptyBorder(4,4,28,4));
         JScrollPane scroll = new JScrollPane(page);
         scroll.getVerticalScrollBar().setUnitIncrement(18);
         return scroll;
@@ -49,26 +48,20 @@ public abstract class RoleDashboard {
         return total;
     }
 
-    // Read-only cells wrap their text. Wide tables scroll horizontally instead of clipping values.
+    // Design supplies the column titles. The service supplies the saved values.
     protected JTable table(JTable table, List<Record> rows, String... fields) {
-        String[] headers = new String[fields.length + 1];
-        headers[0] = "ID";
-        System.arraycopy(fields, 0, headers, 1, fields.length);
-        DefaultTableModel model = new DefaultTableModel(headers, 0) {
-            @Override public boolean isCellEditable(int row, int column) { return false; }
-        };
+        DefaultTableModel model = (DefaultTableModel) table.getModel();
+        model.setRowCount(0);
         for (Record record : rows) {
-            Object[] cells = new Object[headers.length];
+            Object[] cells = new Object[fields.length + 1];
             cells[0] = record.id();
             for (int i = 0; i < fields.length; i++) cells[i + 1] = record.get(fields[i]);
             model.addRow(cells);
         }
-        table.setModel(model);
         // Let the scroll pane show wide values without changing Swing's default table style.
-        table.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);
         FontMetrics metrics = table.getFontMetrics(table.getFont());
-        for (int column = 0; column < headers.length; column++) {
-            int width = Math.max(100, metrics.stringWidth(headers[column]) + 24);
+        for (int column = 0; column < model.getColumnCount(); column++) {
+            int width = Math.max(100, metrics.stringWidth(model.getColumnName(column)) + 24);
             for (int row = 0; row < model.getRowCount(); row++) {
                 String value = String.valueOf(model.getValueAt(row, column));
                 width = Math.max(width, metrics.stringWidth(value) + 24);
@@ -84,7 +77,6 @@ public abstract class RoleDashboard {
         summary.heading.setText(title);
         summary.detail.setText(detail);
         page.add(summary);
-        page.add(Box.createVerticalStrut(10));
     }
 
     public abstract JPanel sidebar();
@@ -141,7 +133,6 @@ public abstract class RoleDashboard {
     }
 
     protected Map<String,String> form(String title, JPanel panel, String[] labels, JComponent... inputs) {
-        panel.setBorder(BorderFactory.createEmptyBorder(12,12,12,12));
         JScrollPane scroll = new JScrollPane(panel);
         scroll.setPreferredSize(new Dimension(550, Math.min(510, labels.length * 72 + 20)));
         scroll.getVerticalScrollBar().setUnitIncrement(18);

@@ -4,7 +4,6 @@ package venueofficer;
 public class VenueDecisionForm extends javax.swing.JPanel {
     public VenueDecisionForm() {
         initComponents();
-        decisionApproveReject.setModel(new javax.swing.DefaultComboBoxModel<>(new String[]{"approve","reject"}));
     }
 
 
@@ -15,6 +14,7 @@ public class VenueDecisionForm extends javax.swing.JPanel {
         requestId = new javax.swing.JTextField(25);
         decisionApproveRejectLabel = new javax.swing.JLabel();
         decisionApproveReject = new javax.swing.JComboBox<String>();
+        decisionApproveReject.setModel(new javax.swing.DefaultComboBoxModel<>(new String[]{"approve", "reject"}));
         reasonLabel = new javax.swing.JLabel();
         reason = new javax.swing.JTextField(25);
         setLayout(new java.awt.GridBagLayout());

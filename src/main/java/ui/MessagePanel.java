@@ -4,9 +4,6 @@ package ui;
 public class MessagePanel extends javax.swing.JPanel {
     public MessagePanel() {
         initComponents();
-        message.setEditable(false);
-        message.setLineWrap(true);
-        message.setWrapStyleWord(true);
     }
 
 
@@ -16,6 +13,9 @@ public class MessagePanel extends javax.swing.JPanel {
         heading = new javax.swing.JLabel();
         card = new javax.swing.JPanel();
         message = new javax.swing.JTextArea();
+        message.setEditable(false);
+        message.setLineWrap(true);
+        message.setWrapStyleWord(true);
         close = new javax.swing.JButton();
         setLayout(new java.awt.GridBagLayout());
         heading.setText("Message");

@@ -4,9 +4,6 @@ package ui;
 public class SummaryPanel extends javax.swing.JPanel {
     public SummaryPanel() {
         initComponents();
-        detail.setLineWrap(true);
-        detail.setWrapStyleWord(true);
-        detail.setEditable(false);
         setAlignmentX(LEFT_ALIGNMENT);
         setMaximumSize(new java.awt.Dimension(Integer.MAX_VALUE,104));
     }
@@ -18,6 +15,9 @@ public class SummaryPanel extends javax.swing.JPanel {
         card = new javax.swing.JPanel();
         heading = new javax.swing.JLabel();
         detail = new javax.swing.JTextArea();
+        detail.setEditable(false);
+        detail.setLineWrap(true);
+        detail.setWrapStyleWord(true);
         setLayout(new java.awt.GridBagLayout());
         gridBagConstraints = new java.awt.GridBagConstraints(0, 0, 1, 1, 1.0, 0.0, 17, 2, new java.awt.Insets(0, 0, 0, 0), 0, 0);
         add(card, gridBagConstraints);

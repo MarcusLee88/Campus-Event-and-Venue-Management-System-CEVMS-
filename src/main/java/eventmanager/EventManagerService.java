@@ -4,7 +4,6 @@ import shared.Record;
 import shared.Role;
 import shared.SharedDataService;
 import java.io.IOException;
-import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
@@ -121,7 +120,7 @@ public final class EventManagerService extends SharedDataService {
     public void cancelEvent(String id, String reason) throws IOException {
         role(Role.EVENT_MANAGER);
         Record event = event(id);
-        if (List.of("cancelled", "completed").contains(event.get("status"))) {
+        if (hasStatus(event, "cancelled", "completed")) {
             throw new IllegalStateException("Event already ended");
         }
         event.set("status", "cancelled").set("remarks", required(reason, "Reason"));

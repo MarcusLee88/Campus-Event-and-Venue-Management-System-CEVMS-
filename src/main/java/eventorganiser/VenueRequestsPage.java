@@ -14,11 +14,25 @@ public class VenueRequestsPage extends javax.swing.JPanel {
         records1Card = new javax.swing.JPanel();
         records1Scroll = new javax.swing.JScrollPane();
         records1 = new javax.swing.JTable();
+        records1.setAutoResizeMode(javax.swing.JTable.AUTO_RESIZE_OFF);
+        records1.setModel(new javax.swing.table.DefaultTableModel(
+                new Object[][] {}, new String[] {"ID", "event", "venue", "status", "reason"}) {
+            @Override public boolean isCellEditable(int row, int column) {
+                return false;
+            }
+        });
         requestVenueButton = new javax.swing.JButton();
         note1 = new javax.swing.JLabel();
         records2Card = new javax.swing.JPanel();
         records2Scroll = new javax.swing.JScrollPane();
         records2 = new javax.swing.JTable();
+        records2.setAutoResizeMode(javax.swing.JTable.AUTO_RESIZE_OFF);
+        records2.setModel(new javax.swing.table.DefaultTableModel(
+                new Object[][] {}, new String[] {"ID", "name", "capacity", "location", "facilities"}) {
+            @Override public boolean isCellEditable(int row, int column) {
+                return false;
+            }
+        });
         space = new javax.swing.JPanel();
         setLayout(new java.awt.GridBagLayout());
         heading.setText("Venue Requests");
