@@ -2,6 +2,8 @@ package participant;
 
 /** Edit the layout in NetBeans Design. Keep application logic outside generated blocks. */
 public class FindEventsPage extends javax.swing.JPanel {
+    ParticipantDashboard dashboard;
+
     public FindEventsPage() {
         initComponents();
     }
@@ -64,6 +66,7 @@ public class FindEventsPage extends javax.swing.JPanel {
         gridBagConstraints = new java.awt.GridBagConstraints(0, 1, 3, 1, 1.0, 0.0, 17, 2, new java.awt.Insets(8, 0, 0, 0), 0, 0);
         filters.add(available, gridBagConstraints);
         search.setText("Search");
+        search.addActionListener(this::searchActionPerformed);
         gridBagConstraints = new java.awt.GridBagConstraints(3, 1, 1, 1, 1.0, 0.0, 17, 0, new java.awt.Insets(8, 0, 0, 0), 0, 0);
         filters.add(search, gridBagConstraints);
         gridBagConstraints = new java.awt.GridBagConstraints(0, 2, 1, 1, 1.0, 0.0, 17, 2, new java.awt.Insets(14, 0, 0, 0), 0, 0);
@@ -74,6 +77,7 @@ public class FindEventsPage extends javax.swing.JPanel {
         records1Card.add(records1Scroll, gridBagConstraints);
         records1Scroll.setViewportView(records1);
         registerButton.setText("Register");
+        registerButton.addActionListener(this::registerButtonActionPerformed);
         gridBagConstraints = new java.awt.GridBagConstraints(0, 3, 1, 1, 1.0, 0.0, 17, 0, new java.awt.Insets(12, 0, 0, 0), 0, 0);
         add(registerButton, gridBagConstraints);
         note1.setText("Categories");
@@ -91,6 +95,19 @@ public class FindEventsPage extends javax.swing.JPanel {
         add(space, gridBagConstraints);
         space.setLayout(new java.awt.GridBagLayout());
     }// </editor-fold>//GEN-END:initComponents
+
+    private void searchActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_searchActionPerformed
+        dashboard.search(this);
+    }//GEN-LAST:event_searchActionPerformed
+
+    private void registerButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_registerButtonActionPerformed
+        try {
+            dashboard.register();
+            dashboard.refreshPage();
+        } catch (Exception e) {
+            dashboard.error(e);
+        }
+    }//GEN-LAST:event_registerButtonActionPerformed
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     public javax.swing.JLabel heading;

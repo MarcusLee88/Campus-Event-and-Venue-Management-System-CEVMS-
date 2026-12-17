@@ -5,7 +5,6 @@ import shared.Role;
 import shared.SharedDataService;
 import java.io.IOException;
 import java.time.LocalDateTime;
-import java.util.Map;
 
 /** Proposal, venue request, registration, attendance, and update rules. */
 public final class EventOrganiserService extends SharedDataService {
@@ -13,56 +12,62 @@ public final class EventOrganiserService extends SharedDataService {
         super(shared);
     }
 
-    public Record createEvent(Map<String, String> fields) throws IOException {
+    public Record createEvent(EventDetails details) throws IOException {
         role(Role.EVENT_ORGANISER);
-        Record event = store.newRecord("event")
-                .set("organiser", current().id())
-                .set("status", "draft").set("remarks", "").set("venue", "");
-        fillEventDetails(event, fields);
+        Record event = store.newRecord("event");
+        event.set("organiser", current().id());
+        event.set("status", "draft");
+        event.set("remarks", "");
+        event.set("venue", "");
+        fillEventDetails(event, details);
         store.add(event);
         save();
         return event;
     }
 
-    public void editEvent(String id, Map<String, String> fields)
+    public void editEvent(String id, EventDetails details)
             throws IOException {
         Record event = event(id);
         owner(event);
-        if (!hasStatus(event, "draft", "rejected")) {
+        if (!hasStatus(event, new String[]{"draft", "rejected"})) {
             throw new IllegalStateException("Only draft or rejected events can be edited");
         }
-        fillEventDetails(event, fields);
+        fillEventDetails(event, details);
         save();
     }
 
     // Creation and editing use the same checks, so the rules stay consistent.
-    private void fillEventDetails(Record event, Map<String, String> fields) {
-        String title = required(fields.get("title"), "Title");
-        get("category", required(fields.get("category"), "Category ID"));
-        Record policy = get("policy", required(fields.get("policy"), "Policy ID"));
-        LocalDateTime start = date(fields.get("start"));
-        LocalDateTime end = date(fields.get("end"));
-        LocalDateTime deadline = date(fields.get("deadline"));
+    private void fillEventDetails(Record event, EventDetails details) {
+        String title = required(details.title, "Title");
+        get("category", required(details.category, "Category ID"));
+        Record policy = get("policy", required(details.policy, "Policy ID"));
+        LocalDateTime start = date(details.start);
+        LocalDateTime end = date(details.end);
+        LocalDateTime deadline = date(details.deadline);
         if (!end.isAfter(start) || deadline.isAfter(start)
                 || !start.isAfter(LocalDateTime.now())) {
             throw new IllegalArgumentException("Use a future start, end after start, and registration deadline no later than start");
         }
-        int capacity = positive(fields.get("capacity"), "Capacity");
+        int capacity = positive(details.capacity, "Capacity");
         if (capacity > policy.number("capacity")) {
             throw new IllegalArgumentException("Capacity exceeds policy limit");
         }
-        double fee = money(fields.get("fee"));
-        event.set("title", title)
-                .set("description", fields.getOrDefault("description", ""))
-                .set("category", fields.get("category")).set("policy", fields.get("policy"))
-                .set("start", start).set("end", end).set("deadline", deadline)
-                .set("capacity", capacity).set("fee", fee);
+        double fee = money(details.fee);
+        event.set("title", title);
+        event.set("description", details.description);
+        event.set("category", details.category);
+        event.set("policy", details.policy);
+        event.set("start", start);
+        event.set("end", end);
+        event.set("deadline", deadline);
+        event.set("capacity", capacity);
+        event.set("fee", fee);
     }
 
     public void submit(String id) throws IOException {
         Record event = event(id);
         owner(event);
-        if (!hasStatus(event, "draft", "rejected")) {
+        if (!hasStatus(event, new String[]{"draft", "rejected"})) {
             throw new IllegalStateException("Only draft/rejected events can be submitted");
         }
         event.set("status", "submitted");
@@ -77,7 +82,7 @@ public final class EventOrganiserService extends SharedDataService {
         if (!venue.get("active").equals("true")) {
             throw new IllegalStateException("Venue inactive");
         }
-        if (!hasStatus(event, "submitted", "approved")) {
+        if (!hasStatus(event, new String[]{"submitted", "approved"})) {
             throw new IllegalStateException("Submit the proposal first");
         }
         if (!event.get("venue").isBlank()) {
@@ -90,9 +95,13 @@ public final class EventOrganiserService extends SharedDataService {
             }
         }
         // A request does not reserve the venue until the Venue Officer approves it.
-        store.add(store.newRecord("request").set("event", eventId)
-                .set("venue", venueId).set("organiser", current().id())
-                .set("status", "pending").set("reason", ""));
+        Record newRequest = store.newRecord("request");
+        newRequest.set("event", eventId);
+        newRequest.set("venue", venueId);
+        newRequest.set("organiser", current().id());
+        newRequest.set("status", "pending");
+        newRequest.set("reason", "");
+        store.add(newRequest);
         save();
     }
 
@@ -102,7 +111,7 @@ public final class EventOrganiserService extends SharedDataService {
         owner(event);
         if (open) {
             // Both event approval and venue confirmation are required.
-            if (!hasStatus(event, "approved", "closed")
+            if (!hasStatus(event, new String[]{"approved", "closed"})
                     || event.get("venue").isBlank()) {
                 throw new IllegalStateException("Manager approval and confirmed venue required");
             }
@@ -127,7 +136,7 @@ public final class EventOrganiserService extends SharedDataService {
         Record event = event(registration.get("event"));
         owner(event);
         if (!registration.get("status").equals("registered")
-                || hasStatus(event, "cancelled", "rejected")
+                || hasStatus(event, new String[]{"cancelled", "rejected"})
                 || date(event.get("start")).isAfter(LocalDateTime.now())) {
             throw new IllegalStateException("Attendance can be recorded for active events after they start");
         }
@@ -138,9 +147,11 @@ public final class EventOrganiserService extends SharedDataService {
     public void update(String eventId, String message) throws IOException {
         Record event = event(eventId);
         owner(event);
-        store.add(store.newRecord("update").set("event", eventId)
-                .set("message", required(message, "Message"))
-                .set("date", LocalDateTime.now()));
+        Record newUpdate = store.newRecord("update");
+        newUpdate.set("event", eventId);
+        newUpdate.set("message", required(message, "Message"));
+        newUpdate.set("date", LocalDateTime.now());
+        store.add(newUpdate);
         save();
     }
 }

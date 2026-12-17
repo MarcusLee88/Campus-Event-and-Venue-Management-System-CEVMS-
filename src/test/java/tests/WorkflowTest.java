@@ -21,6 +21,22 @@ public class WorkflowTest {
     private static void fail(Checked step) { try { step.run(); throw new AssertionError("Expected action to be rejected"); } catch(IllegalArgumentException|IllegalStateException expected) { } catch(Exception e) { throw new RuntimeException(e); } }
     public static void main(String[] args) throws Exception {
         Path dir=Files.createTempDirectory("cevms-test-"); Path file=dir.resolve("cevms.txt");
+        Path oldFile = dir.resolve("confirmations.txt");
+        TextStore oldStore = new TextStore(oldFile);
+        for (String code : new String[]{"BCAF10DE", "CF01", "CF02"}) {
+            Record row = oldStore.newRecord("registration");
+            row.set("confirmation", code);
+            row.set("comment", "tab\tplus+equals=\n");
+            oldStore.add(row);
+        }
+        oldStore.save();
+        TextStore legacyStore = new TextStore(oldFile);
+        Record original = legacyStore.find("registration", "RG01");
+        if (!original.get("confirmation").equals("BCAF10DE")
+                || !original.get("comment").equals("tab\tplus+equals=\n")
+                || !legacyStore.nextConfirmation().equals("CF03")) {
+            throw new AssertionError("Old confirmations and escaped text must survive");
+        }
         SharedDataService first=new SharedDataService(file);
         if(!first.all("policy").get(0).id().equals("SP01"))
             throw new AssertionError("Standard policy should be SP01");
@@ -30,7 +46,11 @@ public class WorkflowTest {
         Path starter=dir.resolve("starter.txt"); Files.copy(Path.of("data","cevms.txt"),starter); SharedDataService sample=new SharedDataService(starter);
         for (String type : List.of("category", "policy")) {
             for (Record expected : first.all(type)) {
-                if (!sample.get(type, expected.id()).fields().equals(expected.fields())) {
+                Record actual = sample.get(type, expected.id());
+                for (String field : expected.fieldNames()) {
+                    if (!actual.get(field).equals(expected.get(field))) throw new AssertionError(field);
+                }
+                if (!actual.fieldNames().equals(expected.fieldNames())) {
                     throw new AssertionError("Unexpected starter " + type + " " + expected.id());
                 }
             }
@@ -41,7 +61,9 @@ public class WorkflowTest {
         if(!manager.id().equals("US01") || !manager.get("roleId").equals("PA01"))
             throw new AssertionError("First account ID should be US01 and role ID PA01");
         TextStore seed=new TextStore(file);
-        seed.find("user",manager.id()).set("role",Role.EVENT_MANAGER).set("roleId","EM01");
+        Record managerRow = seed.find("user", manager.id());
+        managerRow.set("role", Role.EVENT_MANAGER);
+        managerRow.set("roleId", "EM01");
         seed.save();
         SharedDataService s=new SharedDataService(file);
         new AuthenticationService(s).login("manager@apu.edu.my","manager123".toCharArray());
@@ -68,7 +90,16 @@ public class WorkflowTest {
         s.logout();new AuthenticationService(s).login("venue@apu.edu.my","venue12345".toCharArray());new VenueOfficerService(s).venue("","Auditorium","100","Block A","Projector",true);String venue=s.all("venue").get(0).id();
         if(!venue.equals("VE01")) throw new AssertionError("Venue ID should be VE01");
         LocalDateTime start=LocalDateTime.now().plusDays(10).withSecond(0).withNano(0);
-        Map<String,String> data=new HashMap<>();data.put("title","Career Talk");data.put("description","Guest speakers");data.put("category",cat);data.put("policy",policy);data.put("start",start.toString());data.put("end",start.plusHours(2).toString());data.put("deadline",start.minusHours(1).toString());data.put("capacity","2");data.put("fee","15.00");
+        eventorganiser.EventDetails data = new eventorganiser.EventDetails();
+        data.title = "Career Talk";
+        data.description = "Guest speakers";
+        data.category = cat;
+        data.policy = policy;
+        data.start = start.toString();
+        data.end = start.plusHours(2).toString();
+        data.deadline = start.minusHours(1).toString();
+        data.capacity = "2";
+        data.fee = "15.00";
         s.logout();new AuthenticationService(s).login("organiser@apu.edu.my","organiser123".toCharArray());Record event=new EventOrganiserService(s).createEvent(data);new EventOrganiserService(s).submit(event.id());new EventOrganiserService(s).requestVenue(event.id(),venue);
         if(!event.id().equals("EV01") || !s.all("request").get(0).id().equals("VR01"))
             throw new AssertionError("Event/request IDs should be sequential");
@@ -83,6 +114,9 @@ public class WorkflowTest {
         if(!registration.id().equals("RG01") || !s.all("payment").get(0).id().equals("PY01"))
             throw new AssertionError("Registration/payment IDs should be sequential");
         s.logout();new AuthenticationService(s).login("student2@apu.edu.my","student234".toCharArray());Record second=new ParticipantService(s).register(event.id());
+        if (!registration.get("confirmation").equals("CF01") || !second.get("confirmation").equals("CF02")) {
+            throw new AssertionError("Expected separate sequential confirmation codes");
+        }
         s.logout();new AuthenticationService(s).login("student3@apu.edu.my","student345".toCharArray());fail(()->new ParticipantService(s).register(event.id()));
         s.logout();new AuthenticationService(s).login("finance@apu.edu.my","finance123".toCharArray());new FinanceOfficerService(s).reviewPayment(s.all("payment").get(0).id(),true,"");
         s.logout();new AuthenticationService(s).login("student@apu.edu.my","student123".toCharArray());new ParticipantService(s).withdraw(registration.id());

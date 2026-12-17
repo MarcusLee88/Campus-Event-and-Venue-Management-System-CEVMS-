@@ -2,6 +2,8 @@ package eventorganiser;
 
 /** Edit the layout in NetBeans Design. Keep application logic outside generated blocks. */
 public class VenueRequestsPage extends javax.swing.JPanel {
+    EventOrganiserDashboard dashboard;
+
     public VenueRequestsPage() {
         initComponents();
     }
@@ -46,6 +48,7 @@ public class VenueRequestsPage extends javax.swing.JPanel {
         records1Card.add(records1Scroll, gridBagConstraints);
         records1Scroll.setViewportView(records1);
         requestVenueButton.setText("Request venue");
+        requestVenueButton.addActionListener(this::requestVenueButtonActionPerformed);
         gridBagConstraints = new java.awt.GridBagConstraints(0, 2, 1, 1, 1.0, 0.0, 17, 0, new java.awt.Insets(12, 0, 0, 0), 0, 0);
         add(requestVenueButton, gridBagConstraints);
         note1.setText("Available venues");
@@ -63,6 +66,15 @@ public class VenueRequestsPage extends javax.swing.JPanel {
         add(space, gridBagConstraints);
         space.setLayout(new java.awt.GridBagLayout());
     }// </editor-fold>//GEN-END:initComponents
+
+    private void requestVenueButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_requestVenueButtonActionPerformed
+        try {
+            dashboard.requestVenue();
+            dashboard.refreshPage();
+        } catch (Exception e) {
+            dashboard.error(e);
+        }
+    }//GEN-LAST:event_requestVenueButtonActionPerformed
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     public javax.swing.JLabel heading;

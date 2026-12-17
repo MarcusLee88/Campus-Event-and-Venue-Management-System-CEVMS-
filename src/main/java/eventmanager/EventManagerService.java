@@ -5,7 +5,6 @@ import shared.Role;
 import shared.SharedDataService;
 import java.io.IOException;
 import java.util.Locale;
-import java.util.Map;
 
 /** Proposal, account, category, and policy rules owned by the Event Manager. */
 public final class EventManagerService extends SharedDataService {
@@ -43,21 +42,24 @@ public final class EventManagerService extends SharedDataService {
             }
         }
 
-        Map<String, String> oldFields = user.fields();
-        user.set("name", name).set("email", email).set("role", newRole)
-                .set("roleId", roleId).set("active", active);
+        Record backup = new Record("user", id);
+        backup.copyFieldsFrom(user);
+        user.set("name", name);
+        user.set("email", email);
+        user.set("role", newRole);
+        user.set("roleId", roleId);
+        user.set("active", active);
         try {
             save();
         } catch (IOException e) {
-            for (String field : oldFields.keySet()) {
-                user.set(field, oldFields.get(field));
-            }
+            user.copyFieldsFrom(backup);
             throw e;
         }
     }
 
     private String formatRoleId(Role role, String roleId) {
-        if (!roleId.matches(role.prefix() + "[0-9]{1,9}")) {
+        if (!roleId.startsWith(role.prefix()) || roleId.length() > role.prefix().length() + 9
+                || !shared.TextStore.isDigits(roleId.substring(role.prefix().length()))) {
             throw new IllegalArgumentException("Use a role ID like " + role.prefix() + "01");
         }
         int number = Integer.parseInt(roleId.substring(role.prefix().length()));
@@ -75,16 +77,20 @@ public final class EventManagerService extends SharedDataService {
                 throw new IllegalArgumentException("Category already exists");
             }
         }
-        store.add(store.newCategory(name).set("name", name).set("active", true));
+        Record newCategory = store.newCategory(name);
+        newCategory.set("name", name);
+        newCategory.set("active", true);
+        store.add(newCategory);
         save();
     }
 
     // A policy controls both event capacity and the withdrawal refund cutoff.
     public void policy(String name, String cap, String hours) throws IOException {
         role(Role.EVENT_MANAGER);
-        Record policy = store.newRecord("policy").set("name", required(name, "Policy"))
-                .set("capacity", positive(cap, "Capacity"))
-                .set("refundHours", nonnegative(hours, "Refund hours"));
+        Record policy = store.newRecord("policy");
+        policy.set("name", required(name, "Policy"));
+        policy.set("capacity", positive(cap, "Capacity"));
+        policy.set("refundHours", nonnegative(hours, "Refund hours"));
         store.add(policy);
         save();
     }
@@ -112,7 +118,8 @@ public final class EventManagerService extends SharedDataService {
         for (Record request : all("request")) {
             if (request.get("event").equals(event.id())
                     && request.get("status").equals("approved")) {
-                request.set("status", "rejected").set("reason", "Event rejected");
+                request.set("status", "rejected");
+                request.set("reason", "Event rejected");
             }
         }
     }
@@ -120,18 +127,22 @@ public final class EventManagerService extends SharedDataService {
     public void cancelEvent(String id, String reason) throws IOException {
         role(Role.EVENT_MANAGER);
         Record event = event(id);
-        if (hasStatus(event, "cancelled", "completed")) {
+        if (hasStatus(event, new String[]{"cancelled", "completed"})) {
             throw new IllegalStateException("Event already ended");
         }
-        event.set("status", "cancelled").set("remarks", required(reason, "Reason"));
+        event.set("status", "cancelled");
+        event.set("remarks", required(reason, "Reason"));
         releaseVenue(event);
         // Finance will process each verified payment as a separate refund request.
         for (Record registration : all("registration")) {
             if (registration.get("event").equals(id)
                     && registration.get("payment").equals("verified")) {
-                store.add(store.newRecord("refund").set("registration", registration.id())
-                        .set("amount", event.get("fee")).set("status", "pending")
-                        .set("reason", "Event cancelled"));
+                Record newRefund = store.newRecord("refund");
+                newRefund.set("registration", registration.id());
+                newRefund.set("amount", event.get("fee"));
+                newRefund.set("status", "pending");
+                newRefund.set("reason", "Event cancelled");
+                store.add(newRefund);
                 registration.set("payment", "refund_pending");
             }
         }

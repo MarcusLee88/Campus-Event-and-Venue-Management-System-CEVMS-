@@ -48,19 +48,25 @@ public class SharedDataService {
     // Starter records are written only when that record type is empty.
     private void seed() throws IOException {
         if (all("policy").isEmpty()) {
-            store.add(store.newRecord("policy").set("name", "Standard")
-                    .set("capacity", 500).set("refundHours", 48));
+            Record newPolicy = store.newRecord("policy");
+            newPolicy.set("name", "Standard");
+            newPolicy.set("capacity", 500);
+            newPolicy.set("refundHours", 48);
+            store.add(newPolicy);
         }
         if (all("category").isEmpty()) {
             for (String name : new String[]{"Academic", "Sports", "Culture", "Technology", "Community"}) {
-                store.add(store.newCategory(name).set("name", name).set("active", true));
+                Record newCategory = store.newCategory(name);
+                newCategory.set("name", name);
+                newCategory.set("active", true);
+                store.add(newCategory);
             }
         }
         store.save();
     }
 
     // Check whether a record is in one of the allowed states.
-    protected static boolean hasStatus(Record record, String... states) {
+    protected static boolean hasStatus(Record record, String[] states) {
         String status = record.get("status");
         for (String state : states) {
             if (status.equals(state)) return true;
@@ -151,7 +157,7 @@ public class SharedDataService {
             String roleId = user.get("roleId");
             if (!roleId.startsWith(prefix)) continue;
             String suffix = roleId.substring(prefix.length());
-            if (suffix.matches("[0-9]+")) {
+            if (TextStore.isDigits(suffix)) {
                 highest = Math.max(highest, Integer.parseInt(suffix));
             }
         }

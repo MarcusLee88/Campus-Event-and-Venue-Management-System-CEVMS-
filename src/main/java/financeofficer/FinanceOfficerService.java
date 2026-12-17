@@ -21,7 +21,8 @@ public final class FinanceOfficerService extends SharedDataService {
                 || !registration.get("status").equals("registered")) {
             throw new IllegalStateException("Payment cannot be reviewed");
         }
-        payment.set("status", approve ? "verified" : "rejected").set("reason", reason);
+        payment.set("status", approve ? "verified" : "rejected");
+        payment.set("reason", reason);
         registration.set("payment", approve ? "verified" : "rejected");
         save();
     }
@@ -34,7 +35,8 @@ public final class FinanceOfficerService extends SharedDataService {
         if (!refund.get("status").equals("pending")) {
             throw new IllegalStateException("Refund already processed");
         }
-        refund.set("status", paid ? "paid" : "rejected").set("reason", reason);
+        refund.set("status", paid ? "paid" : "rejected");
+        refund.set("reason", reason);
         registration(refund.get("registration")).set("payment", paid ? "refunded" : "verified");
         save();
     }
@@ -48,7 +50,7 @@ public final class FinanceOfficerService extends SharedDataService {
                 throw new IllegalStateException("Fee locked after the first registration");
             }
         }
-        if (hasStatus(event, "open", "closed", "completed", "cancelled")) {
+        if (hasStatus(event, new String[]{"open", "closed", "completed", "cancelled"})) {
             throw new IllegalStateException("Fee locked for this event");
         }
         event.set("fee", money(amount));

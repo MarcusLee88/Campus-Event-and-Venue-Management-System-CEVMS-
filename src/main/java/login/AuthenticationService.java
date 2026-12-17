@@ -4,12 +4,8 @@ import shared.Account;
 import shared.Record;
 import shared.Role;
 import shared.SharedDataService;
-import javax.crypto.SecretKeyFactory;
-import javax.crypto.spec.PBEKeySpec;
 import java.io.IOException;
-import java.security.SecureRandom;
 import java.util.Arrays;
-import java.util.Base64;
 import java.util.Locale;
 
 /** Account creation, sign-in, and profile changes shared by all roles. */
@@ -18,21 +14,7 @@ public final class AuthenticationService extends SharedDataService {
         super(shared);
     }
 
-    // PBKDF2 with a random salt lets us check passwords without storing them as text.
-    private static String hash(char[] password, String salt) {
-        try {
-            byte[] saltBytes = Base64.getDecoder().decode(salt);
-            PBEKeySpec spec = new PBEKeySpec(password, saltBytes, 120000, 256);
-            byte[] result = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256")
-                    .generateSecret(spec).getEncoded();
-            spec.clearPassword();
-            return Base64.getEncoder().encodeToString(result);
-        } catch (Exception e) {
-            throw new IllegalStateException("Password hashing failed", e);
-        }
-    }
-
-    // Every account created through the application begins as a Participant.
+    // Every signup starts with the Participant role.
     public Record signup(String name, String email, char[] password) throws IOException {
         name = required(name, "Name");
         email = required(email, "Email").toLowerCase(Locale.ROOT);
@@ -45,10 +27,14 @@ public final class AuthenticationService extends SharedDataService {
             }
         }
 
-        Record user = store.newRecord("user").set("name", name).set("email", email)
-                .set("phone", "").set("role", Role.PARTICIPANT.name()).set("active", true)
-                .set("roleId", nextRoleId(Role.PARTICIPANT));
-        setPassword(user, password);
+        Record user = store.newRecord("user");
+        user.set("name", name);
+        user.set("email", email);
+        user.set("phone", "");
+        user.set("role", Role.PARTICIPANT.name());
+        user.set("active", true);
+        user.set("roleId", nextRoleId(Role.PARTICIPANT));
+        Passwords.setPassword(user, password);
         store.add(user);
         save();
         Arrays.fill(password, '\0');
@@ -60,7 +46,7 @@ public final class AuthenticationService extends SharedDataService {
         for (Record user : all("user")) {
             boolean correctEmail = user.get("email").equalsIgnoreCase(email.trim());
             boolean active = user.get("active").equals("true");
-            if (correctEmail && active && user.get("hash").equals(hash(password, user.get("salt")))) {
+            if (correctEmail && active && user.get("hash").equals(Passwords.hash(password, user.get("salt")))) {
                 Arrays.fill(password, '\0');
                 setCurrent(Account.from(user));
                 return current();
@@ -94,7 +80,7 @@ public final class AuthenticationService extends SharedDataService {
             throws IOException {
         try {
             Record user = signedInUser();
-            if (!user.get("hash").equals(hash(currentPassword, user.get("salt")))) {
+            if (!user.get("hash").equals(Passwords.hash(currentPassword, user.get("salt")))) {
                 throw new IllegalArgumentException("Current password is incorrect");
             }
             saveNewPassword(user, newPassword, confirmation);
@@ -124,11 +110,12 @@ public final class AuthenticationService extends SharedDataService {
         }
         String oldSalt = user.get("salt");
         String oldHash = user.get("hash");
-        setPassword(user, newPassword);
+        Passwords.setPassword(user, newPassword);
         try {
             save();
         } catch (IOException e) {
-            user.set("salt", oldSalt).set("hash", oldHash);
+            user.set("salt", oldSalt);
+            user.set("hash", oldHash);
             throw e;
         }
     }
@@ -140,11 +127,4 @@ public final class AuthenticationService extends SharedDataService {
         return current().data();
     }
 
-    private void setPassword(Record user, char[] password) {
-        byte[] saltBytes = new byte[16];
-        new SecureRandom().nextBytes(saltBytes);
-        String salt = Base64.getEncoder().encodeToString(saltBytes);
-        String passwordHash = hash(password, salt);
-        user.set("salt", salt).set("hash", passwordHash);
-    }
 }

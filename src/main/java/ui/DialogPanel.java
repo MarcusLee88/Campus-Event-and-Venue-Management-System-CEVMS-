@@ -2,6 +2,8 @@ package ui;
 
 /** Edit the layout in NetBeans Design. Keep application logic outside generated blocks. */
 public class DialogPanel extends javax.swing.JPanel {
+    boolean approved;
+
     public DialogPanel() {
         initComponents();
     }
@@ -26,12 +28,23 @@ public class DialogPanel extends javax.swing.JPanel {
         add(buttons, gridBagConstraints);
         buttons.setLayout(new java.awt.GridBagLayout());
         cancel.setText("Cancel");
+        cancel.addActionListener(this::cancelActionPerformed);
         gridBagConstraints = new java.awt.GridBagConstraints(0, 0, 1, 1, 0.0, 0.0, 17, 2, new java.awt.Insets(0, 0, 0, 0), 0, 0);
         buttons.add(cancel, gridBagConstraints);
         accept.setText("Continue");
+        accept.addActionListener(this::acceptActionPerformed);
         gridBagConstraints = new java.awt.GridBagConstraints(1, 0, 1, 1, 0.0, 0.0, 17, 2, new java.awt.Insets(0, 10, 0, 0), 0, 0);
         buttons.add(accept, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
+
+    private void acceptActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_acceptActionPerformed
+        approved = true;
+        javax.swing.SwingUtilities.getWindowAncestor(this).dispose();
+    }//GEN-LAST:event_acceptActionPerformed
+
+    private void cancelActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cancelActionPerformed
+        javax.swing.SwingUtilities.getWindowAncestor(this).dispose();
+    }//GEN-LAST:event_cancelActionPerformed
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     public javax.swing.JLabel heading;

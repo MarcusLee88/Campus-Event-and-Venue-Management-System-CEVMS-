@@ -2,6 +2,8 @@ package participant;
 
 /** Edit the layout in NetBeans Design. Keep application logic outside generated blocks. */
 public class MyRegistrationsPage extends javax.swing.JPanel {
+    ParticipantDashboard dashboard;
+
     public MyRegistrationsPage() {
         initComponents();
     }
@@ -36,9 +38,11 @@ public class MyRegistrationsPage extends javax.swing.JPanel {
         records1Card.add(records1Scroll, gridBagConstraints);
         records1Scroll.setViewportView(records1);
         withdrawButton.setText("Withdraw");
+        withdrawButton.addActionListener(this::withdrawButtonActionPerformed);
         gridBagConstraints = new java.awt.GridBagConstraints(0, 2, 1, 1, 1.0, 0.0, 17, 0, new java.awt.Insets(12, 0, 0, 0), 0, 0);
         add(withdrawButton, gridBagConstraints);
         submitPaymentReferenceButton.setText("Submit payment reference");
+        submitPaymentReferenceButton.addActionListener(this::submitPaymentReferenceButtonActionPerformed);
         gridBagConstraints = new java.awt.GridBagConstraints(0, 3, 1, 1, 1.0, 0.0, 17, 0, new java.awt.Insets(12, 0, 0, 0), 0, 0);
         add(submitPaymentReferenceButton, gridBagConstraints);
         space.setPreferredSize(new java.awt.Dimension(1, 1));
@@ -46,6 +50,24 @@ public class MyRegistrationsPage extends javax.swing.JPanel {
         add(space, gridBagConstraints);
         space.setLayout(new java.awt.GridBagLayout());
     }// </editor-fold>//GEN-END:initComponents
+
+    private void submitPaymentReferenceButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_submitPaymentReferenceButtonActionPerformed
+        try {
+            dashboard.submitPaymentReference();
+            dashboard.refreshPage();
+        } catch (Exception e) {
+            dashboard.error(e);
+        }
+    }//GEN-LAST:event_submitPaymentReferenceButtonActionPerformed
+
+    private void withdrawButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_withdrawButtonActionPerformed
+        try {
+            dashboard.withdraw();
+            dashboard.refreshPage();
+        } catch (Exception e) {
+            dashboard.error(e);
+        }
+    }//GEN-LAST:event_withdrawButtonActionPerformed
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     public javax.swing.JLabel heading;

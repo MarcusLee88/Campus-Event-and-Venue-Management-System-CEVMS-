@@ -9,14 +9,21 @@ import java.util.*;
 /** Organiser pages can be owned by the organiser member of the group. */
 public final class EventOrganiserDashboard extends RoleDashboard {
     private final EventOrganiserService actions;
-    public EventOrganiserDashboard(SharedDataService service,JFrame window,Runnable refresh) { super(service,window,refresh); actions=new EventOrganiserService(service); }
-    @Override public JPanel sidebar() {
+
+    public EventOrganiserDashboard(SharedDataService service, JFrame window, ui.Navigation application) {
+        super(service, window, application);
+        actions = new EventOrganiserService(service);
+    }
+
+    @Override
+    public JPanel sidebar() {
         Sidebar menu = new Sidebar();
         connectMenu(menu.buttons());
         return menu;
     }
 
-    @Override protected int[] summaryCounts() {
+    @Override
+    protected int[] summaryCounts() {
         int openEvents = 0;
         int registrations = 0;
         for (Record event : service.all("event")) {
@@ -34,7 +41,8 @@ public final class EventOrganiserDashboard extends RoleDashboard {
             registrations
         };
     }
-    @Override protected JPanel render(String section) {
+    @Override
+    protected JPanel render(String section) {
         switch (section) {
             case "Overview": return overview();
             case "My Events": return events();
@@ -46,89 +54,122 @@ public final class EventOrganiserDashboard extends RoleDashboard {
     }
     private JPanel overview() {
         OverviewPage page = new OverviewPage();
-        stats(page.number0, page.number1, page.number2, page.number3);
-
+        stats(new JLabel[]{page.number0, page.number1, page.number2, page.number3});
 
         page.note1.setText(page.note1.getText() + service.current().name()+". Your event proposals:");
-        table(page.records1,mine(service.all("event"),"organiser"),"title","start","status","capacity","venue");
+        table(page.records1, mine(service.all("event"), "organiser"),
+                new String[]{"title", "start", "status", "capacity", "venue"});
         return page;
     }
 
-    private Map<String,String> eventForm() {
+    private EventDetails eventForm() {
         EventForm dialog = new EventForm();
-        Map<String,String> f = form("Event (dates: YYYY-MM-DDTHH:MM)", dialog,
-                new String[]{"Title", "Description", "Category ID", "Policy ID", "Start", "End", "Registration deadline", "Capacity", "Fee (MYR)"},
-                dialog.title, dialog.description, dialog.categoryId, dialog.policyId, dialog.start, dialog.end, dialog.registrationDeadline, dialog.capacity, dialog.feeMyr);
-        if(f==null) return null;
-        String[] fields={"title","description","category","policy","start","end","deadline","capacity","fee"};
-        String[] labels={"Title","Description","Category ID","Policy ID","Start","End","Registration deadline","Capacity","Fee (MYR)"};
-        Map<String,String> values=new HashMap<>();
-        for(int i=0;i<fields.length;i++) values.put(fields[i],f.get(labels[i]));
-        return values;
+        if (!confirmForm("Event (dates: YYYY-MM-DDTHH:MM)", dialog, 9)) return null;
+        EventDetails details = new EventDetails();
+        details.title = dialog.title.getText().trim();
+        details.description = dialog.description.getText().trim();
+        details.category = dialog.categoryId.getText().trim();
+        details.policy = dialog.policyId.getText().trim();
+        details.start = dialog.start.getText().trim();
+        details.end = dialog.end.getText().trim();
+        details.deadline = dialog.registrationDeadline.getText().trim();
+        details.capacity = dialog.capacity.getText().trim();
+        details.fee = dialog.feeMyr.getText().trim();
+        return details;
     }
+
     private JPanel events() {
         MyEventsPage page = new MyEventsPage();
-        table(page.records1,mine(service.all("event"),"organiser"),"title","start","end","deadline","status","capacity","fee","venue","remarks");
-        action(page.createProposalButton, ()->{ Map<String,String> f=eventForm(); if(f!=null) actions.createEvent(f); });
-        action(page.editDraftRejectedButton, ()->{
-            String id=ask("Event ID");
-            if(id!=null) { Map<String,String> f=eventForm(); if(f!=null) actions.editEvent(id,f); }
-        });
-        action(page.submitProposalButton, ()->{ String id=ask("Event ID"); if(id!=null) actions.submit(id); });
-        action(page.openRegistrationButton, ()->{ String id=ask("Event ID"); if(id!=null) actions.registrationSwitch(id,true); });
-        action(page.closeRegistrationButton, ()->{ String id=ask("Event ID"); if(id!=null) actions.registrationSwitch(id,false); });
-        table(page.records2,service.all("category"),"name");
-        table(page.records3,service.all("policy"),"name","capacity","refundHours");
+        table(page.records1, mine(service.all("event"), "organiser"),
+                new String[]{"title", "start", "end", "deadline", "status", "capacity", "fee", "venue", "remarks"});
+        page.dashboard = this;
+        table(page.records2, service.all("category"), new String[]{"name"});
+        table(page.records3, service.all("policy"), new String[]{"name", "capacity", "refundHours"});
         return page;
     }
 
     private JPanel requests() {
         VenueRequestsPage page = new VenueRequestsPage();
-        table(page.records1,mine(service.all("request"),"organiser"),"event","venue","status","reason");
-        action(page.requestVenueButton, ()->{
-            RequestVenueForm dialog = new RequestVenueForm();
-            Map<String,String> f = form("Request venue", dialog,
-                    new String[]{"Event ID", "Venue ID"},
-                    dialog.eventId, dialog.venueId);
-            if(f!=null) actions.requestVenue(f.get("Event ID"),f.get("Venue ID"));
-        });
-        table(page.records2,filter(service.all("venue"),"active","true"),"name","capacity","location","facilities");
+        table(page.records1, mine(service.all("request"), "organiser"),
+                new String[]{"event", "venue", "status", "reason"});
+        page.dashboard = this;
+        table(page.records2, filter(service.all("venue"), "active", "true"),
+                new String[]{"name", "capacity", "location", "facilities"});
         return page;
     }
 
     private JPanel registrations() {
         RegistrationsPage page = new RegistrationsPage();
-        List<Record> own=new ArrayList<>();
-        for(Record r:service.all("registration"))
-            if(service.get("event",r.get("event")).get("organiser").equals(service.current().id())) own.add(r);
-        table(page.records1,own,"event","participant","status","payment","confirmation","attended");
-        action(page.recordAttendanceButton, ()->{
-            AttendanceForm dialog = new AttendanceForm();
-            Map<String,String> f = form("Attendance", dialog,
-                    new String[]{"Registration ID", "Attended (true/false)"},
-                    dialog.registrationId, dialog.attendedTrueFalse);
-            if(f!=null) actions.attendance(f.get("Registration ID"),Boolean.parseBoolean(f.get("Attended (true/false)")));
-        });
+        List<Record> own = new ArrayList<>();
+        for (Record r:service.all("registration"))
+            if (service.get("event", r.get("event")).get("organiser").equals(service.current().id())) own.add(r);
+        table(page.records1, own,
+                new String[]{"event", "participant", "status", "payment", "confirmation", "attended"});
+        page.dashboard = this;
         return page;
     }
 
     private JPanel updates() {
         UpdatesFeedbackPage page = new UpdatesFeedbackPage();
-        List<Record> updates=new ArrayList<>(), feedback=new ArrayList<>();
-        for(Record r:service.all("update"))
-            if(service.get("event",r.get("event")).get("organiser").equals(service.current().id())) updates.add(r);
-        for(Record r:service.all("feedback"))
-            if(service.get("event",r.get("event")).get("organiser").equals(service.current().id())) feedback.add(r);
-        table(page.records1,updates,"event","message","date");
-        table(page.records2,feedback,"event","rating","comment");
-        action(page.publishUpdateButton, ()->{
-            EventUpdateForm dialog = new EventUpdateForm();
-            Map<String,String> f = form("Event update", dialog,
-                    new String[]{"Event ID", "Message"},
-                    dialog.eventId, dialog.message);
-            if(f!=null) actions.update(f.get("Event ID"),f.get("Message"));
-        });
+        List<Record> updates = new ArrayList<>(), feedback = new ArrayList<>();
+        for (Record r:service.all("update"))
+            if (service.get("event", r.get("event")).get("organiser").equals(service.current().id())) updates.add(r);
+        for (Record r:service.all("feedback"))
+            if (service.get("event", r.get("event")).get("organiser").equals(service.current().id())) feedback.add(r);
+        table(page.records1, updates, new String[]{"event", "message", "date"});
+        table(page.records2, feedback, new String[]{"event", "rating", "comment"});
+        page.dashboard = this;
         return page;
     }
 
+    void createProposal() throws Exception {
+        EventDetails details = eventForm();
+        if (details != null) actions.createEvent(details);
+    }
+
+    void editDraftRejected() throws Exception {
+        String id = ask("Event ID");
+        if (id == null) return;
+        EventDetails details = eventForm();
+        if (details != null) actions.editEvent(id, details);
+    }
+
+    void submitProposal() throws Exception {
+        String id = ask("Event ID");
+        if (id != null) actions.submit(id);
+    }
+
+    void openRegistration() throws Exception {
+        String id = ask("Event ID");
+        if (id != null) actions.registrationSwitch(id, true);
+    }
+
+    void closeRegistration() throws Exception {
+        String id = ask("Event ID");
+        if (id != null) actions.registrationSwitch(id, false);
+    }
+
+    void requestVenue() throws Exception {
+        RequestVenueForm dialog = new RequestVenueForm();
+        if (!confirmForm("Request venue", dialog, 2)) return;
+        String eventId = dialog.eventId.getText().trim();
+        String venueId = dialog.venueId.getText().trim();
+        actions.requestVenue(eventId, venueId);
+    }
+
+    void recordAttendance() throws Exception {
+        AttendanceForm dialog = new AttendanceForm();
+        if (!confirmForm("Attendance", dialog, 2)) return;
+        String registrationId = dialog.registrationId.getText().trim();
+        String attendedTrueFalse = dialog.attendedTrueFalse.getSelectedItem().toString();
+        actions.attendance(registrationId, Boolean.parseBoolean(attendedTrueFalse));
+    }
+
+    void publishUpdate() throws Exception {
+        EventUpdateForm dialog = new EventUpdateForm();
+        if (!confirmForm("Event update", dialog, 2)) return;
+        String eventId = dialog.eventId.getText().trim();
+        String message = dialog.message.getText().trim();
+        actions.update(eventId, message);
+    }
 }

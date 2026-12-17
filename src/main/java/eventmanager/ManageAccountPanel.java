@@ -2,6 +2,11 @@ package eventmanager;
 
 /** Edit the layout in NetBeans Design. Keep application logic outside generated blocks. */
 public class ManageAccountPanel extends javax.swing.JPanel {
+    EventManagerDashboard dashboard;
+    shared.Record user;
+    String originalRole;
+    String originalId;
+
     public ManageAccountPanel() {
         initComponents();
     }
@@ -19,6 +24,7 @@ public class ManageAccountPanel extends javax.swing.JPanel {
         rolesLabel = new javax.swing.JLabel();
         roles = new javax.swing.JComboBox<String>();
         roles.setModel(new javax.swing.DefaultComboBoxModel<>(new String[]{"Event Manager", "Event Organiser", "Participant", "Venue Officer", "Finance Officer"}));
+        roles.addActionListener(this::rolesActionPerformed);
         roleIdLabel = new javax.swing.JLabel();
         roleId = new javax.swing.JTextField(25);
         activeLabel = new javax.swing.JLabel();
@@ -63,9 +69,23 @@ public class ManageAccountPanel extends javax.swing.JPanel {
         gridBagConstraints = new java.awt.GridBagConstraints(0, 6, 1, 1, 0.0, 0.0, 17, 2, new java.awt.Insets(8, 0, 0, 0), 0, 0);
         add(resetLabel, gridBagConstraints);
         reset.setText("Reset Password");
+        reset.addActionListener(this::resetActionPerformed);
         gridBagConstraints = new java.awt.GridBagConstraints(1, 6, 1, 1, 1.0, 0.0, 17, 2, new java.awt.Insets(8, 8, 0, 0), 0, 0);
         add(reset, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
+
+    private void rolesActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_rolesActionPerformed
+        if (originalRole == null) return;
+        if (originalRole.equals(roles.getSelectedItem())) {
+            roleId.setText(originalId);
+        } else {
+            roleId.setText("");
+        }
+    }//GEN-LAST:event_rolesActionPerformed
+
+    private void resetActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_resetActionPerformed
+        dashboard.resetPassword(javax.swing.SwingUtilities.getWindowAncestor(this), user);
+    }//GEN-LAST:event_resetActionPerformed
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     public javax.swing.JLabel accountIdLabel;

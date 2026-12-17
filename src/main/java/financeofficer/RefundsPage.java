@@ -2,6 +2,8 @@ package financeofficer;
 
 /** Edit the layout in NetBeans Design. Keep application logic outside generated blocks. */
 public class RefundsPage extends javax.swing.JPanel {
+    FinanceOfficerDashboard dashboard;
+
     public RefundsPage() {
         initComponents();
     }
@@ -35,6 +37,7 @@ public class RefundsPage extends javax.swing.JPanel {
         records1Card.add(records1Scroll, gridBagConstraints);
         records1Scroll.setViewportView(records1);
         markPaidRejectButton.setText("Mark paid / reject");
+        markPaidRejectButton.addActionListener(this::markPaidRejectButtonActionPerformed);
         gridBagConstraints = new java.awt.GridBagConstraints(0, 2, 1, 1, 1.0, 0.0, 17, 0, new java.awt.Insets(12, 0, 0, 0), 0, 0);
         add(markPaidRejectButton, gridBagConstraints);
         space.setPreferredSize(new java.awt.Dimension(1, 1));
@@ -42,6 +45,15 @@ public class RefundsPage extends javax.swing.JPanel {
         add(space, gridBagConstraints);
         space.setLayout(new java.awt.GridBagLayout());
     }// </editor-fold>//GEN-END:initComponents
+
+    private void markPaidRejectButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_markPaidRejectButtonActionPerformed
+        try {
+            dashboard.markPaidReject();
+            dashboard.refreshPage();
+        } catch (Exception e) {
+            dashboard.error(e);
+        }
+    }//GEN-LAST:event_markPaidRejectButtonActionPerformed
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     public javax.swing.JLabel heading;

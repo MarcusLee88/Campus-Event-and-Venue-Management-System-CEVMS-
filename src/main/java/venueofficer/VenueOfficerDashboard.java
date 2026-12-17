@@ -11,14 +11,21 @@ import java.util.*;
 /** Venue inventory, approvals, schedule, and utilisation. */
 public final class VenueOfficerDashboard extends RoleDashboard {
     private final VenueOfficerService actions;
-    public VenueOfficerDashboard(SharedDataService service,JFrame window,Runnable refresh) { super(service,window,refresh); actions=new VenueOfficerService(service); }
-    @Override public JPanel sidebar() {
+
+    public VenueOfficerDashboard(SharedDataService service, JFrame window, ui.Navigation application) {
+        super(service, window, application);
+        actions = new VenueOfficerService(service);
+    }
+
+    @Override
+    public JPanel sidebar() {
         Sidebar menu = new Sidebar();
         connectMenu(menu.buttons());
         return menu;
     }
 
-    @Override protected int[] summaryCounts() {
+    @Override
+    protected int[] summaryCounts() {
         return new int[] {
             service.all("venue").size(),
             count("venue", "active", "true"),
@@ -26,7 +33,8 @@ public final class VenueOfficerDashboard extends RoleDashboard {
             count("request", "status", "approved")
         };
     }
-    @Override protected JPanel render(String section) {
+    @Override
+    protected JPanel render(String section) {
         switch (section) {
             case "Overview": return overview();
             case "Venues": return venues();
@@ -38,66 +46,79 @@ public final class VenueOfficerDashboard extends RoleDashboard {
     }
     private JPanel venues() {
         VenuesPage page = new VenuesPage();
-        table(page.records1,service.all("venue"),"name","capacity","location","facilities","active");
-        action(page.addVenueButton, ()->venueForm(""));
-        action(page.editDeactivateVenueButton, ()->{
-            String id=ask("Venue ID"); if(id!=null) venueForm(id);
-        });
+        table(page.records1, service.all("venue"),
+                new String[]{"name", "capacity", "location", "facilities", "active"});
+        page.dashboard = this;
         return page;
     }
 
     private void venueForm(String id) throws Exception {
         VenueForm dialog = new VenueForm();
-        Map<String,String> f = form("Venue", dialog,
-                new String[]{"Name", "Capacity", "Location", "Facilities", "Active (true/false)"},
-                dialog.name, dialog.capacity, dialog.location, dialog.facilities, dialog.activeTrueFalse);
-        if(f!=null) actions.venue(id,f.get("Name"),f.get("Capacity"),f.get("Location"),f.get("Facilities"),Boolean.parseBoolean(f.get("Active (true/false)")));
+        if (!confirmForm("Venue", dialog, 5)) return;
+        String name = dialog.name.getText().trim();
+        String capacity = dialog.capacity.getText().trim();
+        String location = dialog.location.getText().trim();
+        String facilities = dialog.facilities.getText().trim();
+        String activeTrueFalse = dialog.activeTrueFalse.getSelectedItem().toString();
+        actions.venue(id, name, capacity, location, facilities, Boolean.parseBoolean(activeTrueFalse));
     }
     private JPanel requests() {
         BookingRequestsPage page = new BookingRequestsPage();
-        table(page.records1,service.all("request"),"event","venue","status","reason");
-        action(page.approveRejectRequestButton, ()->{
-            VenueDecisionForm dialog = new VenueDecisionForm();
-            Map<String,String> f = form("Venue decision", dialog,
-                    new String[]{"Request ID", "Decision (approve/reject)", "Reason"},
-                    dialog.requestId, dialog.decisionApproveReject, dialog.reason);
-            if(f!=null) actions.reviewVenue(f.get("Request ID"),decision(f.get("Decision (approve/reject)")),f.get("Reason"));
-        });
+        table(page.records1, service.all("request"), new String[]{"event", "venue", "status", "reason"});
+        page.dashboard = this;
         return page;
     }
 
     private JPanel schedule() {
         SchedulePage page = new SchedulePage();
-        List<Record> booked=new ArrayList<>();
-        for(Record event:service.all("event")) if(!event.get("venue").isBlank()) booked.add(event);
-        table(page.records1,booked,"venue","title","start","end","status");
+        List<Record> booked = new ArrayList<>();
+        for (Record event:service.all("event")) if (!event.get("venue").isBlank()) booked.add(event);
+        table(page.records1, booked, new String[]{"venue", "title", "start", "end", "status"});
         return page;
     }
 
     private JPanel utilisation() {
         UtilisationPage page = new UtilisationPage();
-        for(Record venue:service.all("venue")) {
-            int bookings=0; long hours=0;
-            for(Record event:service.all("event")) {
-                if(!event.get("venue").equals(venue.id()) || event.get("status").equals("cancelled")) continue;
+        for (Record venue:service.all("venue")) {
+            int bookings = 0; long hours = 0;
+            for (Record event:service.all("event")) {
+                if (!event.get("venue").equals(venue.id()) || event.get("status").equals("cancelled")) continue;
                 bookings++;
-                hours+=Duration.between(LocalDateTime.parse(event.get("start")),LocalDateTime.parse(event.get("end"))).toHours();
+                LocalDateTime start = LocalDateTime.parse(event.get("start"));
+                LocalDateTime end = LocalDateTime.parse(event.get("end"));
+                Duration booking = Duration.between(start, end);
+                hours += booking.toHours();
             }
-            summary(page.summaries,venue.get("name"),"Bookings: "+bookings+"   •   Booked hours: "+hours);
+            summary(page.summaries, venue.get("name"), "Bookings: "+bookings+"   •   Booked hours: "+hours);
         }
         return page;
     }
 
     private JPanel overview() {
         OverviewPage page = new OverviewPage();
-        stats(page.number0, page.number1, page.number2, page.number3);
-
+        stats(new JLabel[]{page.number0, page.number1, page.number2, page.number3});
 
         page.note1.setText(page.note1.getText() + service.current().name() + ". Signed in as "
                 + service.current().role().label() + ".");
-        table(page.records1, service.all("event"), "title", "start", "status", "capacity", "fee", "venue");
+        table(page.records1, service.all("event"),
+                new String[]{"title", "start", "status", "capacity", "fee", "venue"});
         return page;
     }
 
+    void addVenue() throws Exception {
+        venueForm("");
+    }
 
+    void editDeactivateVenue() throws Exception {
+        String id = ask("Venue ID"); if (id != null) venueForm(id);
+    }
+
+    void approveRejectRequest() throws Exception {
+        VenueDecisionForm dialog = new VenueDecisionForm();
+        if (!confirmForm("Venue decision", dialog, 3)) return;
+        String requestId = dialog.requestId.getText().trim();
+        String decisionApproveReject = dialog.decisionApproveReject.getSelectedItem().toString();
+        String reason = dialog.reason.getText().trim();
+        actions.reviewVenue(requestId, decision(decisionApproveReject), reason);
+    }
 }

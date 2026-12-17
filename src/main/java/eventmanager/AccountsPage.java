@@ -2,6 +2,8 @@ package eventmanager;
 
 /** Edit the layout in NetBeans Design. Keep application logic outside generated blocks. */
 public class AccountsPage extends javax.swing.JPanel {
+    EventManagerDashboard dashboard;
+
     public AccountsPage() {
         initComponents();
     }
@@ -39,6 +41,7 @@ public class AccountsPage extends javax.swing.JPanel {
         records1Card.add(records1Scroll, gridBagConstraints);
         records1Scroll.setViewportView(records1);
         manageSelectedAccountButton.setText("Manage Selected Account");
+        manageSelectedAccountButton.addActionListener(this::manageSelectedAccountButtonActionPerformed);
         gridBagConstraints = new java.awt.GridBagConstraints(0, 3, 1, 1, 1.0, 0.0, 17, 0, new java.awt.Insets(12, 0, 0, 0), 0, 0);
         add(manageSelectedAccountButton, gridBagConstraints);
         space.setPreferredSize(new java.awt.Dimension(1, 1));
@@ -46,6 +49,15 @@ public class AccountsPage extends javax.swing.JPanel {
         add(space, gridBagConstraints);
         space.setLayout(new java.awt.GridBagLayout());
     }// </editor-fold>//GEN-END:initComponents
+
+    private void manageSelectedAccountButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_manageSelectedAccountButtonActionPerformed
+        try {
+            dashboard.manageSelectedAccount(records1);
+            dashboard.refreshPage();
+        } catch (Exception e) {
+            dashboard.error(e);
+        }
+    }//GEN-LAST:event_manageSelectedAccountButtonActionPerformed
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     public javax.swing.JLabel heading;

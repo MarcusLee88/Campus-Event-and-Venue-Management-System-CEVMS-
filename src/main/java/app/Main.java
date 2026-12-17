@@ -15,7 +15,7 @@ import java.awt.*;
 import java.nio.file.Path;
 
 /** Starts CEVMS, handles navigation, and chooses the signed-in role's dashboard. */
-public final class Main {
+public final class Main implements ui.Navigation {
     private final MainWindow window = new MainWindow();
     private final SharedDataService service;
     private final AuthenticationService auth;
@@ -29,11 +29,14 @@ public final class Main {
     }
 
     public static void main(String[] args) {
-        SwingUtilities.invokeLater(() -> {
-            try {
-                new Main().start();
-            } catch (Exception e) {
-                Dialogs.alert(null, "Startup error", e.getMessage());
+        SwingUtilities.invokeLater(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    new Main().start();
+                } catch (Exception e) {
+                    Dialogs.alert(null, "Startup error", e.getMessage());
+                }
             }
         });
     }
@@ -51,18 +54,7 @@ public final class Main {
         LoginPanel form = new LoginPanel();
         background.card.add(form);
         JButton signIn = form.signIn();
-        // The login form contains the controls. These listeners call the account service.
-        signIn.addActionListener(e -> doAction(() -> {
-            auth.login(form.email().getText(), form.password().getPassword());
-            openDashboard();
-        }));
-        form.createAccount().addActionListener(e -> doAction(() -> {
-            login.SignupPanel signup = new login.SignupPanel();
-            if (!Dialogs.confirm(window, "Create participant account", signup)) return;
-            auth.signup(signup.name.getText(), signup.email.getText(), signup.password.getPassword());
-            Dialogs.alert(window, "Account created", "Participant account created. Please sign in.");
-            login();
-        }));
+        form.application = this;
         window.screen.removeAll();
         window.screen.add(background);
         window.getRootPane().setDefaultButton(signIn);
@@ -75,19 +67,19 @@ public final class Main {
         // A different dashboard class is created for each account role.
         switch (service.current().role()) {
             case EVENT_MANAGER:
-                dashboard = new EventManagerDashboard(service, window, this::showSection);
+                dashboard = new EventManagerDashboard(service, window, this);
                 break;
             case EVENT_ORGANISER:
-                dashboard = new EventOrganiserDashboard(service, window, this::showSection);
+                dashboard = new EventOrganiserDashboard(service, window, this);
                 break;
             case PARTICIPANT:
-                dashboard = new ParticipantDashboard(service, window, this::showSection);
+                dashboard = new ParticipantDashboard(service, window, this);
                 break;
             case VENUE_OFFICER:
-                dashboard = new VenueOfficerDashboard(service, window, this::showSection);
+                dashboard = new VenueOfficerDashboard(service, window, this);
                 break;
             case FINANCE_OFFICER:
-                dashboard = new FinanceOfficerDashboard(service, window, this::showSection);
+                dashboard = new FinanceOfficerDashboard(service, window, this);
                 break;
             default:
                 throw new IllegalStateException("Unknown account role");
@@ -95,11 +87,7 @@ public final class Main {
 
         DashboardPanel root = new DashboardPanel();
         accountLabel = root.accountLabel;
-        JButton logout = root.logout;
-        logout.addActionListener(e -> {
-            service.logout();
-            login();
-        });
+        root.application = this;
         root.menuScroll.setViewportView(dashboard.sidebar());
         content = root.content;
         window.screen.removeAll();
@@ -109,7 +97,7 @@ public final class Main {
         showSection();
     }
 
-    private void showSection() {
+    public void showSection() {
         accountLabel.setText(service.current().name() + "  ·  "
                 + service.current().role().label() + "  ·  Account " + service.current().id()
                 + "  ·  Role " + service.current().data().get("roleId"));
@@ -123,15 +111,29 @@ public final class Main {
         content.repaint();
     }
 
-    // A button action can perform a task that might fail validation or file I/O.
-    private interface Task { void run() throws Exception; }
-
-    private void doAction(Task task) {
+    public void signIn(LoginPanel form) {
         try {
-            task.run();
+            auth.login(form.email().getText(), form.password().getPassword());
+            openDashboard();
         } catch (Exception e) {
             Dialogs.alert(window, "Action could not be completed", e.getMessage());
         }
     }
 
+    public void createAccount() {
+        login.SignupPanel signup = new login.SignupPanel();
+        if (!Dialogs.confirm(window, "Create participant account", signup)) return;
+        try {
+            auth.signup(signup.name.getText(), signup.email.getText(), signup.password.getPassword());
+            Dialogs.alert(window, "Account created", "Participant account created. Please sign in.");
+            login();
+        } catch (Exception e) {
+            Dialogs.alert(window, "Action could not be completed", e.getMessage());
+        }
+    }
+
+    void logout() {
+        service.logout();
+        login();
+    }
 }

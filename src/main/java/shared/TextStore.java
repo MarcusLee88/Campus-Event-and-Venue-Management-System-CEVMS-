@@ -11,7 +11,6 @@ import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 
 /** Reads and saves all CEVMS records in one UTF-8 .txt file. */
 public class TextStore {
@@ -34,21 +33,29 @@ public class TextStore {
 
     private void load() throws IOException {
         if (!Files.exists(path)) return;
-        for (String line : Files.readAllLines(path, StandardCharsets.UTF_8)) {
-            if (line.isBlank() || line.startsWith("#")) continue;
-            // The starter file may use visible \\t separators; saves use real tabs.
-            String[] parts = line.replace("\\t", "\t").split("\t", -1);
-            if (parts.length < 2) {
-                throw new IOException("Invalid data line in " + path);
+        try (java.io.BufferedReader reader = Files.newBufferedReader(path, StandardCharsets.UTF_8)) {
+            String line = reader.readLine();
+            while (line != null) {
+                readRecord(line);
+                line = reader.readLine();
             }
-            Record row = new Record(parts[0], parts[1]);
-            for (int i = 2; i < parts.length; i++) {
-                int equals = parts[i].indexOf('=');
-                if (equals < 1) throw new IOException("Invalid field in " + path);
-                row.set(parts[i].substring(0, equals), decode(parts[i].substring(equals + 1)));
-            }
-            records.add(row);
         }
+    }
+
+    private void readRecord(String line) throws IOException {
+        if (line.isBlank() || line.startsWith("#")) return;
+        // The starter file may use visible \\t separators; saves use real tabs.
+        String[] parts = line.replace("\\t", "\t").split("\t", -1);
+        if (parts.length < 2) {
+            throw new IOException("Invalid data line in " + path);
+        }
+        Record row = new Record(parts[0], parts[1]);
+        for (int i = 2; i < parts.length; i++) {
+            int equals = parts[i].indexOf('=');
+            if (equals < 1) throw new IOException("Invalid field in " + path);
+            row.set(parts[i].substring(0, equals), decode(parts[i].substring(equals + 1)));
+        }
+        records.add(row);
     }
 
     public List<Record> all(String type) {
@@ -98,12 +105,36 @@ public class TextStore {
         return new Record("category", nextId("category", prefix));
     }
 
+    public static boolean isDigits(String text) {
+        if (text.isEmpty()) return false;
+        for (int i = 0; i < text.length(); i++) {
+            char digit = text.charAt(i);
+            if (digit < '0' || digit > '9') return false;
+        }
+        return true;
+    }
+
+    // Old confirmations may contain letters. Keep them and skip any matching code.
+    public String nextConfirmation() {
+        List<String> used = new ArrayList<>();
+        for (Record row : all("registration")) {
+            used.add(row.get("confirmation"));
+        }
+        int number = 1;
+        String code = "CF01";
+        while (used.contains(code)) {
+            number++;
+            code = "CF" + String.format(Locale.ROOT, "%02d", number);
+        }
+        return code;
+    }
+
     private String nextId(String type, String prefix) {
         int highest = 0;
         for (Record row : records) {
             if (!row.type().equals(type) || !row.id().startsWith(prefix)) continue;
             String suffix = row.id().substring(prefix.length());
-            if (suffix.matches("[0-9]+")) highest = Math.max(highest, Integer.parseInt(suffix));
+            if (isDigits(suffix)) highest = Math.max(highest, Integer.parseInt(suffix));
         }
         return prefix + String.format(Locale.ROOT, "%02d", highest + 1);
     }
@@ -136,15 +167,18 @@ public class TextStore {
             lines.add("");
             lines.add("# " + sectionTitle(type));
             for (Record row : group) {
-                StringBuilder line = new StringBuilder(row.type()).append('\t').append(row.id());
-                for (Map.Entry<String, String> field : row.fields().entrySet()) {
-                    line.append('\t').append(field.getKey()).append('=')
-                            .append(encode(field.getValue()));
+                String line = row.type() + "\t" + row.id();
+                for (String name : row.fieldNames()) {
+                    line += "\t" + name + "=" + encode(row.get(name));
                 }
-                lines.add(line.toString());
+                lines.add(line);
             }
         }
 
+        writeFile(lines);
+    }
+
+    private void writeFile(List<String> lines) throws IOException {
         // Replace the old file only after the entire new snapshot is written.
         Path temp = Files.createTempFile(path.toAbsolutePath().getParent(), "cevms-", ".tmp");
         try {

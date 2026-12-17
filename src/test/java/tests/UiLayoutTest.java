@@ -22,20 +22,23 @@ public final class UiLayoutTest {
     private static final class TestData extends SharedDataService {
         TestData() throws Exception { super(Files.createTempFile("cevms-ui-", ".txt")); }
         void useRole(Role role) {
-            setCurrent(Account.from(new Record("user", "US00").set("name", "Test User")
-                    .set("role", role.name()).set("active", true)));
+            Record user = new Record("user", "US00");
+            user.set("name", "Test User");
+            user.set("role", role.name());
+            user.set("active", true);
+            setCurrent(Account.from(user));
         }
     }
 
     private static final class Page extends RoleDashboard {
-        Page(SharedDataService data) { super(data, null, () -> { }); }
+        Page(SharedDataService data) { super(data, null, null); }
         @Override public JPanel sidebar() { return new JPanel(); }
         @Override protected JPanel render(String section) { return new JPanel(); }
         @Override protected int[] summaryCounts() { return new int[0]; }
         JTable makeTable(JPanel panel, Record row) {
             JTable table = new JTable(0, 2);
             panel.add(new JScrollPane(table));
-            return table(table, List.of(row), "description");
+            return table(table, List.of(row), new String[]{"description"});
         }
     }
 
@@ -43,7 +46,8 @@ public final class UiLayoutTest {
         System.setProperty("java.awt.headless", "true");
         String longText = "A long event description must wrap across more than one line "
                 + "so participants can read all details without hidden or cut-off text.";
-        Record row = new Record("event", "EV00").set("description", longText);
+        Record row = new Record("event", "EV00");
+        row.set("description", longText);
         Page page = new Page(new SharedDataService(Files.createTempFile("cevms-ui-", ".txt")));
         JTable table = page.makeTable(new JPanel(), row);
         int textWidth = table.getFontMetrics(table.getFont()).stringWidth(longText);
@@ -70,13 +74,16 @@ public final class UiLayoutTest {
         TestData data = new TestData();
         for (Role role : Role.values()) {
             data.useRole(role);
+            ui.Navigation navigation = new ui.Navigation() {
+                public void showSection() { }
+            };
             RoleDashboard dashboard;
             switch (role) {
-                case EVENT_MANAGER: dashboard = new EventManagerDashboard(data, null, () -> { }); break;
-                case EVENT_ORGANISER: dashboard = new EventOrganiserDashboard(data, null, () -> { }); break;
-                case PARTICIPANT: dashboard = new ParticipantDashboard(data, null, () -> { }); break;
-                case VENUE_OFFICER: dashboard = new VenueOfficerDashboard(data, null, () -> { }); break;
-                case FINANCE_OFFICER: dashboard = new FinanceOfficerDashboard(data, null, () -> { }); break;
+                case EVENT_MANAGER: dashboard = new EventManagerDashboard(data, null, navigation); break;
+                case EVENT_ORGANISER: dashboard = new EventOrganiserDashboard(data, null, navigation); break;
+                case PARTICIPANT: dashboard = new ParticipantDashboard(data, null, navigation); break;
+                case VENUE_OFFICER: dashboard = new VenueOfficerDashboard(data, null, navigation); break;
+                case FINANCE_OFFICER: dashboard = new FinanceOfficerDashboard(data, null, navigation); break;
                 default: throw new AssertionError("Unknown role");
             }
             List<String> sections = List.of(data.current().sections());

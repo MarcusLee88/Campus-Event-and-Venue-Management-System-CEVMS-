@@ -19,7 +19,7 @@ public final class VenueOfficerService extends SharedDataService {
         int places = positive(capacity, "Capacity");
         for (Record event : all("event")) {
             boolean bookedHere = event.get("venue").equals(venue.id());
-            boolean stillActive = hasStatus(event, "submitted", "approved", "open", "closed");
+            boolean stillActive = hasStatus(event, new String[]{"submitted", "approved", "open", "closed"});
             if (bookedHere && stillActive) {
                 if (!active) throw new IllegalStateException("Venue has an active booking");
                 if (places < event.number("capacity")) {
@@ -27,9 +27,11 @@ public final class VenueOfficerService extends SharedDataService {
                 }
             }
         }
-        venue.set("name", required(name, "Name")).set("capacity", places)
-                .set("location", required(location, "Location"))
-                .set("facilities", facilities).set("active", active);
+        venue.set("name", required(name, "Name"));
+        venue.set("capacity", places);
+        venue.set("location", required(location, "Location"));
+        venue.set("facilities", facilities);
+        venue.set("active", active);
         if (id.isBlank()) store.add(venue);
         save();
     }
@@ -49,7 +51,7 @@ public final class VenueOfficerService extends SharedDataService {
                     || venue.number("capacity") < event.number("capacity")) {
                 throw new IllegalStateException("Venue unavailable or too small");
             }
-            if (!hasStatus(event, "submitted", "approved")) {
+            if (!hasStatus(event, new String[]{"submitted", "approved"})) {
                 throw new IllegalStateException("Event not submitted/approved");
             }
             if (!event.get("venue").isBlank()) {
@@ -58,7 +60,7 @@ public final class VenueOfficerService extends SharedDataService {
             // Two time intervals overlap when each starts before the other ends.
             for (Record other : all("event")) {
                 boolean sameVenue = other.get("venue").equals(venue.id());
-                boolean activeBooking = !hasStatus(other, "rejected", "cancelled");
+                boolean activeBooking = !hasStatus(other, new String[]{"rejected", "cancelled"});
                 boolean overlap = date(event.get("start")).isBefore(date(other.get("end")))
                         && date(other.get("start")).isBefore(date(event.get("end")));
                 if (!other.id().equals(event.id()) && sameVenue && activeBooking && overlap) {
@@ -67,7 +69,8 @@ public final class VenueOfficerService extends SharedDataService {
             }
             event.set("venue", venue.id());
         }
-        request.set("status", approve ? "approved" : "rejected").set("reason", reason);
+        request.set("status", approve ? "approved" : "rejected");
+        request.set("reason", reason);
         save();
     }
 }

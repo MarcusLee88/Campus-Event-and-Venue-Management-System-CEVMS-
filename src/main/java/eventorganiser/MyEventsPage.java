@@ -2,6 +2,8 @@ package eventorganiser;
 
 /** Edit the layout in NetBeans Design. Keep application logic outside generated blocks. */
 public class MyEventsPage extends javax.swing.JPanel {
+    EventOrganiserDashboard dashboard;
+
     public MyEventsPage() {
         initComponents();
     }
@@ -65,18 +67,23 @@ public class MyEventsPage extends javax.swing.JPanel {
         records1Card.add(records1Scroll, gridBagConstraints);
         records1Scroll.setViewportView(records1);
         createProposalButton.setText("Create proposal");
+        createProposalButton.addActionListener(this::createProposalButtonActionPerformed);
         gridBagConstraints = new java.awt.GridBagConstraints(0, 3, 1, 1, 1.0, 0.0, 17, 0, new java.awt.Insets(12, 0, 0, 0), 0, 0);
         add(createProposalButton, gridBagConstraints);
         editDraftRejectedButton.setText("Edit draft / rejected");
+        editDraftRejectedButton.addActionListener(this::editDraftRejectedButtonActionPerformed);
         gridBagConstraints = new java.awt.GridBagConstraints(0, 4, 1, 1, 1.0, 0.0, 17, 0, new java.awt.Insets(12, 0, 0, 0), 0, 0);
         add(editDraftRejectedButton, gridBagConstraints);
         submitProposalButton.setText("Submit proposal");
+        submitProposalButton.addActionListener(this::submitProposalButtonActionPerformed);
         gridBagConstraints = new java.awt.GridBagConstraints(0, 5, 1, 1, 1.0, 0.0, 17, 0, new java.awt.Insets(12, 0, 0, 0), 0, 0);
         add(submitProposalButton, gridBagConstraints);
         openRegistrationButton.setText("Open registration");
+        openRegistrationButton.addActionListener(this::openRegistrationButtonActionPerformed);
         gridBagConstraints = new java.awt.GridBagConstraints(0, 6, 1, 1, 1.0, 0.0, 17, 0, new java.awt.Insets(12, 0, 0, 0), 0, 0);
         add(openRegistrationButton, gridBagConstraints);
         closeRegistrationButton.setText("Close registration");
+        closeRegistrationButton.addActionListener(this::closeRegistrationButtonActionPerformed);
         gridBagConstraints = new java.awt.GridBagConstraints(0, 7, 1, 1, 1.0, 0.0, 17, 0, new java.awt.Insets(12, 0, 0, 0), 0, 0);
         add(closeRegistrationButton, gridBagConstraints);
         note2.setText("Categories");
@@ -104,6 +111,51 @@ public class MyEventsPage extends javax.swing.JPanel {
         add(space, gridBagConstraints);
         space.setLayout(new java.awt.GridBagLayout());
     }// </editor-fold>//GEN-END:initComponents
+
+    private void closeRegistrationButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_closeRegistrationButtonActionPerformed
+        try {
+            dashboard.closeRegistration();
+            dashboard.refreshPage();
+        } catch (Exception e) {
+            dashboard.error(e);
+        }
+    }//GEN-LAST:event_closeRegistrationButtonActionPerformed
+
+    private void openRegistrationButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_openRegistrationButtonActionPerformed
+        try {
+            dashboard.openRegistration();
+            dashboard.refreshPage();
+        } catch (Exception e) {
+            dashboard.error(e);
+        }
+    }//GEN-LAST:event_openRegistrationButtonActionPerformed
+
+    private void submitProposalButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_submitProposalButtonActionPerformed
+        try {
+            dashboard.submitProposal();
+            dashboard.refreshPage();
+        } catch (Exception e) {
+            dashboard.error(e);
+        }
+    }//GEN-LAST:event_submitProposalButtonActionPerformed
+
+    private void editDraftRejectedButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_editDraftRejectedButtonActionPerformed
+        try {
+            dashboard.editDraftRejected();
+            dashboard.refreshPage();
+        } catch (Exception e) {
+            dashboard.error(e);
+        }
+    }//GEN-LAST:event_editDraftRejectedButtonActionPerformed
+
+    private void createProposalButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_createProposalButtonActionPerformed
+        try {
+            dashboard.createProposal();
+            dashboard.refreshPage();
+        } catch (Exception e) {
+            dashboard.error(e);
+        }
+    }//GEN-LAST:event_createProposalButtonActionPerformed
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     public javax.swing.JLabel heading;

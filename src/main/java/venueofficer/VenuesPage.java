@@ -2,6 +2,8 @@ package venueofficer;
 
 /** Edit the layout in NetBeans Design. Keep application logic outside generated blocks. */
 public class VenuesPage extends javax.swing.JPanel {
+    VenueOfficerDashboard dashboard;
+
     public VenuesPage() {
         initComponents();
     }
@@ -36,9 +38,11 @@ public class VenuesPage extends javax.swing.JPanel {
         records1Card.add(records1Scroll, gridBagConstraints);
         records1Scroll.setViewportView(records1);
         addVenueButton.setText("Add venue");
+        addVenueButton.addActionListener(this::addVenueButtonActionPerformed);
         gridBagConstraints = new java.awt.GridBagConstraints(0, 2, 1, 1, 1.0, 0.0, 17, 0, new java.awt.Insets(12, 0, 0, 0), 0, 0);
         add(addVenueButton, gridBagConstraints);
         editDeactivateVenueButton.setText("Edit / deactivate venue");
+        editDeactivateVenueButton.addActionListener(this::editDeactivateVenueButtonActionPerformed);
         gridBagConstraints = new java.awt.GridBagConstraints(0, 3, 1, 1, 1.0, 0.0, 17, 0, new java.awt.Insets(12, 0, 0, 0), 0, 0);
         add(editDeactivateVenueButton, gridBagConstraints);
         space.setPreferredSize(new java.awt.Dimension(1, 1));
@@ -46,6 +50,24 @@ public class VenuesPage extends javax.swing.JPanel {
         add(space, gridBagConstraints);
         space.setLayout(new java.awt.GridBagLayout());
     }// </editor-fold>//GEN-END:initComponents
+
+    private void editDeactivateVenueButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_editDeactivateVenueButtonActionPerformed
+        try {
+            dashboard.editDeactivateVenue();
+            dashboard.refreshPage();
+        } catch (Exception e) {
+            dashboard.error(e);
+        }
+    }//GEN-LAST:event_editDeactivateVenueButtonActionPerformed
+
+    private void addVenueButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_addVenueButtonActionPerformed
+        try {
+            dashboard.addVenue();
+            dashboard.refreshPage();
+        } catch (Exception e) {
+            dashboard.error(e);
+        }
+    }//GEN-LAST:event_addVenueButtonActionPerformed
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     public javax.swing.JLabel heading;

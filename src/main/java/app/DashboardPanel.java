@@ -2,6 +2,8 @@ package app;
 
 /** Edit the layout in NetBeans Design. Keep application logic outside generated blocks. */
 public class DashboardPanel extends javax.swing.JPanel {
+    app.Main application;
+
     public DashboardPanel() {
         initComponents();
     }
@@ -33,6 +35,7 @@ public class DashboardPanel extends javax.swing.JPanel {
         gridBagConstraints = new java.awt.GridBagConstraints(0, 1, 1, 1, 1.0, 0.0, 17, 2, new java.awt.Insets(0, 0, 0, 0), 0, 0);
         titles.add(accountLabel, gridBagConstraints);
         logout.setText("Sign out");
+        logout.addActionListener(this::logoutActionPerformed);
         gridBagConstraints = new java.awt.GridBagConstraints(1, 0, 1, 1, 0.0, 0.0, 17, 2, new java.awt.Insets(0, 0, 0, 0), 0, 0);
         header.add(logout, gridBagConstraints);
         menuScroll.setPreferredSize(new java.awt.Dimension(245, 400));
@@ -43,6 +46,10 @@ public class DashboardPanel extends javax.swing.JPanel {
         add(content, gridBagConstraints);
         content.setLayout(new java.awt.BorderLayout());
     }// </editor-fold>//GEN-END:initComponents
+
+    private void logoutActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_logoutActionPerformed
+        application.logout();
+    }//GEN-LAST:event_logoutActionPerformed
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     public javax.swing.JPanel header;

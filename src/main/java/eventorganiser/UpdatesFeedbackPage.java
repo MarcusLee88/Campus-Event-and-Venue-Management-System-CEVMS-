@@ -2,6 +2,8 @@ package eventorganiser;
 
 /** Edit the layout in NetBeans Design. Keep application logic outside generated blocks. */
 public class UpdatesFeedbackPage extends javax.swing.JPanel {
+    EventOrganiserDashboard dashboard;
+
     public UpdatesFeedbackPage() {
         initComponents();
     }
@@ -60,6 +62,7 @@ public class UpdatesFeedbackPage extends javax.swing.JPanel {
         records2Card.add(records2Scroll, gridBagConstraints);
         records2Scroll.setViewportView(records2);
         publishUpdateButton.setText("Publish update");
+        publishUpdateButton.addActionListener(this::publishUpdateButtonActionPerformed);
         gridBagConstraints = new java.awt.GridBagConstraints(0, 5, 1, 1, 1.0, 0.0, 17, 0, new java.awt.Insets(12, 0, 0, 0), 0, 0);
         add(publishUpdateButton, gridBagConstraints);
         space.setPreferredSize(new java.awt.Dimension(1, 1));
@@ -67,6 +70,15 @@ public class UpdatesFeedbackPage extends javax.swing.JPanel {
         add(space, gridBagConstraints);
         space.setLayout(new java.awt.GridBagLayout());
     }// </editor-fold>//GEN-END:initComponents
+
+    private void publishUpdateButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_publishUpdateButtonActionPerformed
+        try {
+            dashboard.publishUpdate();
+            dashboard.refreshPage();
+        } catch (Exception e) {
+            dashboard.error(e);
+        }
+    }//GEN-LAST:event_publishUpdateButtonActionPerformed
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     public javax.swing.JLabel heading;

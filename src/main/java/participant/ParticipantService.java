@@ -5,7 +5,6 @@ import shared.Role;
 import shared.SharedDataService;
 import java.io.IOException;
 import java.time.LocalDateTime;
-import java.util.UUID;
 
 /** Registration, withdrawal, payment submission, and feedback rules. */
 public final class ParticipantService extends SharedDataService {
@@ -30,12 +29,13 @@ public final class ParticipantService extends SharedDataService {
         if (activeRegistrations(eventId) >= event.number("capacity")) {
             throw new IllegalStateException("Event full");
         }
-        Record registration = store.newRecord("registration")
-                .set("event", eventId).set("participant", current().id())
-                .set("status", "registered")
-                .set("payment", event.amount("fee") > 0 ? "pending" : "not_required")
-                .set("attended", false)
-                .set("confirmation", UUID.randomUUID().toString().substring(0, 8).toUpperCase());
+        Record registration = store.newRecord("registration");
+        registration.set("event", eventId);
+        registration.set("participant", current().id());
+        registration.set("status", "registered");
+        registration.set("payment", event.amount("fee") > 0 ? "pending" : "not_required");
+        registration.set("attended", false);
+        registration.set("confirmation", store.nextConfirmation());
         store.add(registration);
         save();
         return registration;
@@ -55,10 +55,17 @@ public final class ParticipantService extends SharedDataService {
         registration.set("status", "withdrawn");
         // A refund request is created only for a verified payment before the cutoff.
         int hours = get("policy", event.get("policy")).number("refundHours");
-        boolean beforeCutoff = LocalDateTime.now().isBefore(date(event.get("start")).minusHours(hours));
+        // Count backwards from the event start. The cutoff itself is too late.
+        LocalDateTime start = date(event.get("start"));
+        LocalDateTime cutoff = start.minusHours(hours);
+        boolean beforeCutoff = LocalDateTime.now().isBefore(cutoff);
         if (registration.get("payment").equals("verified") && beforeCutoff) {
-            store.add(store.newRecord("refund").set("registration", id)
-                    .set("amount", event.get("fee")).set("status", "pending").set("reason", ""));
+            Record newRefund = store.newRecord("refund");
+            newRefund.set("registration", id);
+            newRefund.set("amount", event.get("fee"));
+            newRefund.set("status", "pending");
+            newRefund.set("reason", "");
+            store.add(newRefund);
             registration.set("payment", "refund_pending");
         }
         save();
@@ -79,10 +86,14 @@ public final class ParticipantService extends SharedDataService {
         if (submittedAmount != event(registration.get("event")).amount("fee")) {
             throw new IllegalArgumentException("Amount must match event fee");
         }
-        store.add(store.newRecord("payment").set("registration", registrationId)
-                .set("participant", current().id()).set("amount", submittedAmount)
-                .set("reference", required(reference, "Reference"))
-                .set("status", "pending").set("reason", ""));
+        Record newPayment = store.newRecord("payment");
+        newPayment.set("registration", registrationId);
+        newPayment.set("participant", current().id());
+        newPayment.set("amount", submittedAmount);
+        newPayment.set("reference", required(reference, "Reference"));
+        newPayment.set("status", "pending");
+        newPayment.set("reason", "");
+        store.add(newPayment);
         registration.set("payment", "submitted");
         save();
     }
@@ -108,9 +119,12 @@ public final class ParticipantService extends SharedDataService {
                 throw new IllegalStateException("Feedback already submitted");
             }
         }
-        store.add(store.newRecord("feedback").set("event", eventId)
-                .set("participant", current().id()).set("rating", score)
-                .set("comment", required(comment, "Comment")));
+        Record newFeedback = store.newRecord("feedback");
+        newFeedback.set("event", eventId);
+        newFeedback.set("participant", current().id());
+        newFeedback.set("rating", score);
+        newFeedback.set("comment", required(comment, "Comment"));
+        store.add(newFeedback);
         save();
     }
 }

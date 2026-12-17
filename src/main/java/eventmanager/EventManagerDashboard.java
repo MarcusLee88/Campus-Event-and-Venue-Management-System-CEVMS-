@@ -14,14 +14,21 @@ import java.util.*;
 /** Event Manager's own dashboard and actions. */
 public final class EventManagerDashboard extends RoleDashboard {
     private final EventManagerService actions;
-    public EventManagerDashboard(SharedDataService service,JFrame window,Runnable refresh) { super(service,window,refresh); actions=new EventManagerService(service); }
-    @Override public JPanel sidebar() {
+
+    public EventManagerDashboard(SharedDataService service, JFrame window, ui.Navigation application) {
+        super(service, window, application);
+        actions = new EventManagerService(service);
+    }
+
+    @Override
+    public JPanel sidebar() {
         Sidebar menu = new Sidebar();
         connectMenu(menu.buttons());
         return menu;
     }
 
-    @Override protected int[] summaryCounts() {
+    @Override
+    protected int[] summaryCounts() {
         return new int[] {
             service.all("event").size(),
             count("event", "status", "submitted"),
@@ -29,7 +36,8 @@ public final class EventManagerDashboard extends RoleDashboard {
             count("registration", "attended", "true")
         };
     }
-    @Override protected JPanel render(String section) {
+    @Override
+    protected JPanel render(String section) {
         switch (section) {
             case "Overview": return overview();
             case "Proposals": return proposals();
@@ -42,65 +50,21 @@ public final class EventManagerDashboard extends RoleDashboard {
     }
     private JPanel proposals() {
         ProposalsPage page = new ProposalsPage();
-        table(page.records1,service.all("event"),"title","organiser","start","status","remarks","venue");
-        action(page.approveRejectButton, ()->{
-            ReviewProposalForm dialog = new ReviewProposalForm();
-            Map<String,String> f = form("Review proposal", dialog,
-                    new String[]{"Event ID", "Decision (approve/reject)", "Remarks"},
-                    dialog.eventId, dialog.decisionApproveReject, dialog.remarks);
-            if(f!=null) actions.reviewEvent(f.get("Event ID"),decision(f.get("Decision (approve/reject)")),f.get("Remarks"));
-        });
-        action(page.cancelEventButton, ()->{
-            CancelEventForm dialog = new CancelEventForm();
-            Map<String,String> f = form("Cancel event", dialog,
-                    new String[]{"Event ID", "Reason"},
-                    dialog.eventId, dialog.reason);
-            if(f!=null) actions.cancelEvent(f.get("Event ID"),f.get("Reason"));
-        });
+        table(page.records1, service.all("event"),
+                new String[]{"title", "organiser", "start", "status", "remarks", "venue"});
+        page.dashboard = this;
         return page;
     }
 
     private JPanel accounts() {
         AccountsPage page = new AccountsPage();
-        JTable users=table(page.records1,service.all("user"),"name","email","role","roleId","active");
-        action(page.manageSelectedAccountButton, ()->{
-            int row=users.getSelectedRow();
-            if(row<0) throw new IllegalArgumentException("Select a user in the table first");
-            String id = users.getModel().getValueAt(users.convertRowIndexToModel(row), 0).toString();
-            Record user=service.get("user",id);
-            ManageAccountPanel form = new ManageAccountPanel();
-            form.accountId.setText(id);
-            JTextField name = form.name;
-            name.setText(user.get("name"));
-            JTextField email = form.email;
-            email.setText(user.get("email"));
-            JTextField roleId = form.roleId;
-            roleId.setText(user.get("roleId"));
-            Role originalRole = Role.valueOf(user.get("role"));
-            JComboBox<String> roles = form.roles;
-            roles.setSelectedItem(originalRole.label());
-            roles.addActionListener(e -> {
-                if (originalRole.label().equals(roles.getSelectedItem())) {
-                    roleId.setText(user.get("roleId"));
-                } else {
-                    roleId.setText("");
-                }
-            });
-            JCheckBox active = form.active;
-            active.setSelected(user.get("active").equals("true"));
-            JButton reset = form.reset;
-            reset.addActionListener(e -> resetPassword(SwingUtilities.getWindowAncestor(form), user));
-            if (Dialogs.confirm(window, "Manage Selected Account", form)) {
-                actions.account(id, name.getText(), email.getText(), Role.fromLabel((String) roles.getSelectedItem()),
-                        roleId.getText(), active.isSelected());
-                message("Account updated.");
-            }
-        });
+        JTable users = table(page.records1, service.all("user"),
+                new String[]{"name", "email", "role", "roleId", "active"});
+        page.dashboard = this;
         return page;
     }
 
-
-    private void resetPassword(Window parent, Record user) {
+    void resetPassword(Window parent, Record user) {
         ResetPanel form = new ResetPanel();
         form.account.setText(user.get("name") + " (" + user.get("email") + ")");
         JPasswordField newPassword = form.newPassword;
@@ -118,39 +82,27 @@ public final class EventManagerDashboard extends RoleDashboard {
 
     private JPanel categories() {
         CategoriesPage page = new CategoriesPage();
-        table(page.records1,service.all("category"),"name","active");
-        action(page.addCategoryButton, ()->{
-            CategoryForm dialog = new CategoryForm();
-            Map<String,String> f = form("Category", dialog,
-                    new String[]{"Name"},
-                    dialog.name);
-            if(f!=null) actions.category(f.get("Name"));
-        });
+        table(page.records1, service.all("category"), new String[]{"name", "active"});
+        page.dashboard = this;
         return page;
     }
 
     private JPanel policies() {
         PoliciesPage page = new PoliciesPage();
-        table(page.records1,service.all("policy"),"name","capacity","refundHours");
-        action(page.addPolicyButton, ()->{
-            CapacityAndRefundPolicyForm dialog = new CapacityAndRefundPolicyForm();
-            Map<String,String> f = form("Capacity and refund policy", dialog,
-                    new String[]{"Name", "Maximum capacity", "Refund hours before event"},
-                    dialog.name, dialog.maximumCapacity, dialog.refundHoursBeforeEvent);
-            if(f!=null) actions.policy(f.get("Name"),f.get("Maximum capacity"),f.get("Refund hours before event"));
-        });
+        table(page.records1, service.all("policy"), new String[]{"name", "capacity", "refundHours"});
+        page.dashboard = this;
         return page;
     }
 
     private JPanel trends() {
         TrendsPage page = new TrendsPage();
-        List<Record> events=service.all("event");
-        table(page.records1,events,"title","start","status","capacity");
-        for(Record event:events) {
-            int attended=0;
-            for(Record registration:service.all("registration"))
-                if(registration.get("event").equals(event.id()) && registration.get("attended").equals("true")) attended++;
-            summary(page.summaries,event.get("title"),"Status: "+event.get("status")
+        List<Record> events = service.all("event");
+        table(page.records1, events, new String[]{"title", "start", "status", "capacity"});
+        for (Record event:events) {
+            int attended = 0;
+            for (Record registration:service.all("registration"))
+                if (registration.get("event").equals(event.id()) && registration.get("attended").equals("true")) attended++;
+            summary(page.summaries, event.get("title"), "Status: "+event.get("status")
                     +"   •   Registered: "+service.activeRegistrations(event.id())
                     +"   •   Attended: "+attended);
         }
@@ -159,14 +111,74 @@ public final class EventManagerDashboard extends RoleDashboard {
 
     private JPanel overview() {
         OverviewPage page = new OverviewPage();
-        stats(page.number0, page.number1, page.number2, page.number3);
-
+        stats(new JLabel[]{page.number0, page.number1, page.number2, page.number3});
 
         page.note1.setText(page.note1.getText() + service.current().name() + ". Signed in as "
                 + service.current().role().label() + ".");
-        table(page.records1, service.all("event"), "title", "start", "status", "capacity", "fee", "venue");
+        table(page.records1, service.all("event"),
+                new String[]{"title", "start", "status", "capacity", "fee", "venue"});
         return page;
     }
 
+    void approveReject() throws Exception {
+        ReviewProposalForm dialog = new ReviewProposalForm();
+        if (!confirmForm("Review proposal", dialog, 3)) return;
+        String eventId = dialog.eventId.getText().trim();
+        String decisionApproveReject = dialog.decisionApproveReject.getSelectedItem().toString();
+        String remarks = dialog.remarks.getText().trim();
+        actions.reviewEvent(eventId, decision(decisionApproveReject), remarks);
+    }
 
+    void cancelEvent() throws Exception {
+        CancelEventForm dialog = new CancelEventForm();
+        if (!confirmForm("Cancel event", dialog, 2)) return;
+        String eventId = dialog.eventId.getText().trim();
+        String reason = dialog.reason.getText().trim();
+        actions.cancelEvent(eventId, reason);
+    }
+
+    void manageSelectedAccount(JTable users) throws Exception {
+        int row = users.getSelectedRow();
+        if (row<0) throw new IllegalArgumentException("Select a user in the table first");
+        String id = users.getModel().getValueAt(users.convertRowIndexToModel(row), 0).toString();
+        Record user = service.get("user", id);
+        ManageAccountPanel form = new ManageAccountPanel();
+        form.accountId.setText(id);
+        JTextField name = form.name;
+        name.setText(user.get("name"));
+        JTextField email = form.email;
+        email.setText(user.get("email"));
+        JTextField roleId = form.roleId;
+        roleId.setText(user.get("roleId"));
+        Role originalRole = Role.valueOf(user.get("role"));
+        JComboBox<String> roles = form.roles;
+        roles.setSelectedItem(originalRole.label());
+        form.originalRole = originalRole.label();
+        form.originalId = user.get("roleId");
+        form.dashboard = this;
+        form.user = user;
+        JCheckBox active = form.active;
+        active.setSelected(user.get("active").equals("true"));
+        if (Dialogs.confirm(window, "Manage Selected Account", form)) {
+            actions.account(id, name.getText(), email.getText(), Role.fromLabel((String) roles.getSelectedItem()),
+                    roleId.getText(), active.isSelected());
+            message("Account updated.");
+        }
+    }
+
+    void addCategory() throws Exception {
+        CategoryForm dialog = new CategoryForm();
+        if (!confirmForm("Category", dialog, 1)) return;
+        String name = dialog.name.getText().trim();
+        actions.category(name);
+    }
+
+    void addPolicy() throws Exception {
+        CapacityAndRefundPolicyForm dialog = new CapacityAndRefundPolicyForm();
+        if (!confirmForm("Capacity and refund policy", dialog, 3)) return;
+        String name = dialog.name.getText().trim();
+        String maximumCapacity = dialog.maximumCapacity.getText().trim();
+        String refundHoursBeforeEvent = dialog.refundHoursBeforeEvent.getText().trim();
+        actions.policy(name, maximumCapacity, refundHoursBeforeEvent);
+    }
 }

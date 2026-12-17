@@ -2,6 +2,8 @@ package ui;
 
 /** Edit the layout in NetBeans Design. Keep application logic outside generated blocks. */
 public class LoginPanel extends javax.swing.JPanel {
+    public app.Main application;
+
     public LoginPanel() {
         initComponents();
     }
@@ -83,6 +85,7 @@ public class LoginPanel extends javax.swing.JPanel {
         add(password, gridBagConstraints);
 
         signIn.setText("Sign in");
+        signIn.addActionListener(this::signInActionPerformed);
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 6;
@@ -102,12 +105,16 @@ public class LoginPanel extends javax.swing.JPanel {
         add(createAccount, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
 
+    private void signInActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_signInActionPerformed
+        application.signIn(this);
+    }//GEN-LAST:event_signInActionPerformed
+
     private void createAccountActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_createAccountActionPerformed
-        // TODO add your handling code here:
+        application.createAccount();
     }//GEN-LAST:event_createAccountActionPerformed
 
     private void emailActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_emailActionPerformed
-        // TODO add your handling code here:
+        password.requestFocusInWindow();
     }//GEN-LAST:event_emailActionPerformed
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

@@ -2,6 +2,8 @@ package eventmanager;
 
 /** Edit the layout in NetBeans Design. Keep application logic outside generated blocks. */
 public class PoliciesPage extends javax.swing.JPanel {
+    EventManagerDashboard dashboard;
+
     public PoliciesPage() {
         initComponents();
     }
@@ -35,6 +37,7 @@ public class PoliciesPage extends javax.swing.JPanel {
         records1Card.add(records1Scroll, gridBagConstraints);
         records1Scroll.setViewportView(records1);
         addPolicyButton.setText("Add policy");
+        addPolicyButton.addActionListener(this::addPolicyButtonActionPerformed);
         gridBagConstraints = new java.awt.GridBagConstraints(0, 2, 1, 1, 1.0, 0.0, 17, 0, new java.awt.Insets(12, 0, 0, 0), 0, 0);
         add(addPolicyButton, gridBagConstraints);
         space.setPreferredSize(new java.awt.Dimension(1, 1));
@@ -42,6 +45,15 @@ public class PoliciesPage extends javax.swing.JPanel {
         add(space, gridBagConstraints);
         space.setLayout(new java.awt.GridBagLayout());
     }// </editor-fold>//GEN-END:initComponents
+
+    private void addPolicyButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_addPolicyButtonActionPerformed
+        try {
+            dashboard.addPolicy();
+            dashboard.refreshPage();
+        } catch (Exception e) {
+            dashboard.error(e);
+        }
+    }//GEN-LAST:event_addPolicyButtonActionPerformed
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     public javax.swing.JLabel heading;
