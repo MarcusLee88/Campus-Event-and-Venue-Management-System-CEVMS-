@@ -148,6 +148,14 @@ public class TextStore {
         records.add(row);
     }
 
+    public void saveAs(Path destination) throws IOException {
+        TextStore copy = new TextStore(destination);
+        for (Record row : records) {
+            copy.add(row);
+        }
+        copy.save();
+    }
+
     public void save() throws IOException {
         Files.createDirectories(path.toAbsolutePath().getParent());
         List<String> recordTypes = new ArrayList<>(List.of("user", "category", "policy",

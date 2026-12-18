@@ -34,7 +34,7 @@ public final class AuthenticationService extends SharedDataService {
         user.set("role", Role.PARTICIPANT.name());
         user.set("active", true);
         user.set("roleId", nextRoleId(Role.PARTICIPANT));
-        Passwords.setPassword(user, password);
+        user.set("password", new String(password));
         store.add(user);
         save();
         Arrays.fill(password, '\0');
@@ -46,7 +46,8 @@ public final class AuthenticationService extends SharedDataService {
         for (Record user : all("user")) {
             boolean correctEmail = user.get("email").equalsIgnoreCase(email.trim());
             boolean active = user.get("active").equals("true");
-            if (correctEmail && active && user.get("hash").equals(Passwords.hash(password, user.get("salt")))) {
+            if (correctEmail && active && !user.get("password").isEmpty()
+                    && user.get("password").equals(new String(password))) {
                 Arrays.fill(password, '\0');
                 setCurrent(Account.from(user));
                 return current();
@@ -57,15 +58,14 @@ public final class AuthenticationService extends SharedDataService {
     }
 
     public void changeName(String name) throws IOException {
-        saveProfileField("name", required(name, "Name"));
+        saveField(signedInUser(), "name", required(name, "Name"));
     }
 
     public void changePhone(String phone) throws IOException {
-        saveProfileField("phone", phone.trim());
+        saveField(signedInUser(), "phone", phone.trim());
     }
 
-    private void saveProfileField(String field, String value) throws IOException {
-        Record user = signedInUser();
+    private void saveField(Record user, String field, String value) throws IOException {
         String oldValue = user.get(field);
         user.set(field, value);
         try {
@@ -80,7 +80,7 @@ public final class AuthenticationService extends SharedDataService {
             throws IOException {
         try {
             Record user = signedInUser();
-            if (!user.get("hash").equals(Passwords.hash(currentPassword, user.get("salt")))) {
+            if (!user.get("password").equals(new String(currentPassword))) {
                 throw new IllegalArgumentException("Current password is incorrect");
             }
             saveNewPassword(user, newPassword, confirmation);
@@ -108,16 +108,7 @@ public final class AuthenticationService extends SharedDataService {
         if (!Arrays.equals(newPassword, confirmation)) {
             throw new IllegalArgumentException("New passwords do not match");
         }
-        String oldSalt = user.get("salt");
-        String oldHash = user.get("hash");
-        Passwords.setPassword(user, newPassword);
-        try {
-            save();
-        } catch (IOException e) {
-            user.set("salt", oldSalt);
-            user.set("hash", oldHash);
-            throw e;
-        }
+        saveField(user, "password", new String(newPassword));
     }
 
     private Record signedInUser() {

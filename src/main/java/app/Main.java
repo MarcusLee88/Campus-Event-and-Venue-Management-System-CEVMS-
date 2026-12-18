@@ -13,6 +13,7 @@ import venueofficer.VenueOfficerDashboard;
 import javax.swing.*;
 import java.awt.*;
 import java.nio.file.Path;
+import java.nio.file.Files;
 
 /** Starts CEVMS, handles navigation, and chooses the signed-in role's dashboard. */
 public final class Main implements ui.Navigation {
@@ -24,7 +25,20 @@ public final class Main implements ui.Navigation {
     private RoleDashboard dashboard;
 
     public Main() throws Exception {
-        service = new SharedDataService(Path.of("data", "cevms.txt"));
+        Path file = Path.of("data", "cevms.txt");
+        if (Files.notExists(file)) {
+            String password = JOptionPane.showInputDialog(window,
+                    "Set a local demo password for the five starter accounts (8+ characters).");
+            if (password == null || password.length() < 8) {
+                throw new IllegalArgumentException("Setup requires at least 8 characters.");
+            }
+            shared.TextStore starter = new shared.TextStore(Path.of("data", "starter.txt"));
+            for (shared.Record user : starter.all("user")) {
+                user.set("password", password);
+            }
+            starter.saveAs(file);
+        }
+        service = new SharedDataService(file);
         auth = new AuthenticationService(service);
     }
 

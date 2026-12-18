@@ -4,3 +4,6 @@ nbproject/private/
 .DS_Store
 dist/
 /nbproject/
+
+/data/cevms.txt
+/data/cevms-*.tmp

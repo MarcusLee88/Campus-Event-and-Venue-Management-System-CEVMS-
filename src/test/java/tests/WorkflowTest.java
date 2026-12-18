@@ -43,7 +43,7 @@ public class WorkflowTest {
         if(!first.all("category").get(0).id().equals("AC01")
                 || !first.all("category").get(1).id().equals("SP01"))
             throw new AssertionError("Category IDs should follow their names");
-        Path starter=dir.resolve("starter.txt"); Files.copy(Path.of("data","cevms.txt"),starter); SharedDataService sample=new SharedDataService(starter);
+        Path starter=dir.resolve("starter.txt"); Files.copy(Path.of("data","starter.txt"),starter); SharedDataService sample=new SharedDataService(starter);
         for (String type : List.of("category", "policy")) {
             for (Record expected : first.all(type)) {
                 Record actual = sample.get(type, expected.id());
