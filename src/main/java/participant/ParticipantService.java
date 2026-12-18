@@ -1,10 +1,10 @@
 package participant;
 
 import shared.Record;
+import shared.EventTime;
 import shared.Role;
 import shared.SharedDataService;
 import java.io.IOException;
-import java.time.LocalDateTime;
 
 /** Registration, withdrawal, payment submission, and feedback rules. */
 public final class ParticipantService extends SharedDataService {
@@ -16,7 +16,7 @@ public final class ParticipantService extends SharedDataService {
         role(Role.PARTICIPANT);
         Record event = event(eventId);
         if (!event.get("status").equals("open")
-                || !date(event.get("deadline")).isAfter(LocalDateTime.now())) {
+                || !EventTime.isFuture(event.get("deadline"))) {
             throw new IllegalStateException("Registration closed");
         }
         // Any previous registration blocks duplicates for the same participant/event.
@@ -49,16 +49,13 @@ public final class ParticipantService extends SharedDataService {
                 || !registration.get("status").equals("registered")) {
             throw new IllegalStateException("Registration not available");
         }
-        if (!date(event.get("start")).isAfter(LocalDateTime.now())) {
+        if (!EventTime.isFuture(event.get("start"))) {
             throw new IllegalStateException("Event already started");
         }
         registration.set("status", "withdrawn");
         // A refund request is created only for a verified payment before the cutoff.
         int hours = get("policy", event.get("policy")).number("refundHours");
-        // Count backwards from the event start. The cutoff itself is too late.
-        LocalDateTime start = date(event.get("start"));
-        LocalDateTime cutoff = start.minusHours(hours);
-        boolean beforeCutoff = LocalDateTime.now().isBefore(cutoff);
+        boolean beforeCutoff = EventTime.canRefund(event.get("start"), hours);
         if (registration.get("payment").equals("verified") && beforeCutoff) {
             Record newRefund = store.newRecord("refund");
             newRefund.set("registration", id);

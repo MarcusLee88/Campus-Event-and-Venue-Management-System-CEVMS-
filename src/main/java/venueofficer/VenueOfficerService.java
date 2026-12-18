@@ -1,6 +1,7 @@
 package venueofficer;
 
 import shared.Record;
+import shared.EventTime;
 import shared.Role;
 import shared.SharedDataService;
 import java.io.IOException;
@@ -61,8 +62,8 @@ public final class VenueOfficerService extends SharedDataService {
             for (Record other : all("event")) {
                 boolean sameVenue = other.get("venue").equals(venue.id());
                 boolean activeBooking = !hasStatus(other, new String[]{"rejected", "cancelled"});
-                boolean overlap = date(event.get("start")).isBefore(date(other.get("end")))
-                        && date(other.get("start")).isBefore(date(event.get("end")));
+                boolean overlap = EventTime.overlaps(event.get("start"), event.get("end"),
+                        other.get("start"), other.get("end"));
                 if (!other.id().equals(event.id()) && sameVenue && activeBooking && overlap) {
                     throw new IllegalStateException("Venue booking overlaps: " + other.get("title"));
                 }

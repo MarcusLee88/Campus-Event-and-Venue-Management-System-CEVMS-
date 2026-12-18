@@ -1,10 +1,10 @@
 package eventorganiser;
 
 import shared.Record;
+import shared.EventTime;
 import shared.Role;
 import shared.SharedDataService;
 import java.io.IOException;
-import java.time.LocalDateTime;
 
 /** Proposal, venue request, registration, attendance, and update rules. */
 public final class EventOrganiserService extends SharedDataService {
@@ -41,11 +41,11 @@ public final class EventOrganiserService extends SharedDataService {
         String title = required(details.title, "Title");
         get("category", required(details.category, "Category ID"));
         Record policy = get("policy", required(details.policy, "Policy ID"));
-        LocalDateTime start = date(details.start);
-        LocalDateTime end = date(details.end);
-        LocalDateTime deadline = date(details.deadline);
-        if (!end.isAfter(start) || deadline.isAfter(start)
-                || !start.isAfter(LocalDateTime.now())) {
+        String start = EventTime.format(details.start);
+        String end = EventTime.format(details.end);
+        String deadline = EventTime.format(details.deadline);
+        if (!EventTime.before(start, end) || EventTime.before(start, deadline)
+                || !EventTime.isFuture(start)) {
             throw new IllegalArgumentException("Use a future start, end after start, and registration deadline no later than start");
         }
         int capacity = positive(details.capacity, "Capacity");
@@ -115,7 +115,7 @@ public final class EventOrganiserService extends SharedDataService {
                     || event.get("venue").isBlank()) {
                 throw new IllegalStateException("Manager approval and confirmed venue required");
             }
-            if (!date(event.get("deadline")).isAfter(LocalDateTime.now())) {
+            if (!EventTime.isFuture(event.get("deadline"))) {
                 throw new IllegalStateException("Registration deadline passed");
             }
             if (event.number("capacity") > get("venue", event.get("venue")).number("capacity")) {
@@ -137,7 +137,7 @@ public final class EventOrganiserService extends SharedDataService {
         owner(event);
         if (!registration.get("status").equals("registered")
                 || hasStatus(event, new String[]{"cancelled", "rejected"})
-                || date(event.get("start")).isAfter(LocalDateTime.now())) {
+                || EventTime.isFuture(event.get("start"))) {
             throw new IllegalStateException("Attendance can be recorded for active events after they start");
         }
         registration.set("attended", attended);
@@ -150,7 +150,7 @@ public final class EventOrganiserService extends SharedDataService {
         Record newUpdate = store.newRecord("update");
         newUpdate.set("event", eventId);
         newUpdate.set("message", required(message, "Message"));
-        newUpdate.set("date", LocalDateTime.now());
+        newUpdate.set("date", EventTime.now());
         store.add(newUpdate);
         save();
     }

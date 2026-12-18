@@ -1,11 +1,10 @@
 package venueofficer;
 
 import shared.Record;
+import shared.EventTime;
 import shared.SharedDataService;
 import ui.RoleDashboard;
 import javax.swing.*;
-import java.time.Duration;
-import java.time.LocalDateTime;
 import java.util.*;
 
 /** Venue inventory, approvals, schedule, and utilisation. */
@@ -84,10 +83,7 @@ public final class VenueOfficerDashboard extends RoleDashboard {
             for (Record event:service.all("event")) {
                 if (!event.get("venue").equals(venue.id()) || event.get("status").equals("cancelled")) continue;
                 bookings++;
-                LocalDateTime start = LocalDateTime.parse(event.get("start"));
-                LocalDateTime end = LocalDateTime.parse(event.get("end"));
-                Duration booking = Duration.between(start, end);
-                hours += booking.toHours();
+                hours += EventTime.wholeHours(event.get("start"), event.get("end"));
             }
             summary(page.summaries, venue.get("name"), "Bookings: "+bookings+"   •   Booked hours: "+hours);
         }

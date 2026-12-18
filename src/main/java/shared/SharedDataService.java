@@ -2,7 +2,6 @@ package shared;
 
 import java.io.IOException;
 import java.nio.file.Path;
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Locale;
 
@@ -111,15 +110,6 @@ public class SharedDataService {
             // The form displays a useful validation message below.
         }
         throw new IllegalArgumentException("Fee/amount must be zero or more");
-    }
-
-    protected static LocalDateTime date(String value) {
-        try {
-            return LocalDateTime.parse(value);
-        } catch (Exception e) {
-            throw new IllegalArgumentException(
-                    "Use date and time format YYYY-MM-DDTHH:MM (for example 2027-01-15T09:00)");
-        }
     }
 
     // Check access again in the service, even though the UI shows role-specific buttons.
